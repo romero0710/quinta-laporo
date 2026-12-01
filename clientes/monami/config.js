@@ -8,14 +8,15 @@ module.exports = {
   id: "monami",
   nombre: "Quinta Mon Ami",
   dueno: "Dario", // quien atiende cuando el bot pasa la charla
+  web: process.env.WEB_URL || "https://larom-monami.0ptqum.easypanel.host", // web propia (fotos, video, calendario)
   soloPernocte: true, // mínimo 1 noche (2 días)
   precios: { semana: null, finde: null }, // no se usan: manda precioDia
   precioDia(fecha) {
     if (fecha >= SEMANA_SANTA.desde && fecha <= SEMANA_SANTA.hasta) return SEMANA_SANTA.precio;
     return PRECIO_MES[Number(fecha.slice(5, 7))] ?? null; // otros meses: sin precio cargado todavía
   },
-  notaPrecios: "El precio es por día y por la casa entera, igual cualquier día de la semana y sin importar cuántos sean " +
-    "(hasta 12 personas en total, contando bebés). Incluye artículos de limpieza y la luz de la estadía.",
+  notaPrecios: "El precio es por día y por la casa entera, igual cualquier día de la semana, para hasta 12 personas " +
+    "en total (contando bebés). No digas que incluye limpieza ni luz: la casa se devuelve en las mismas condiciones en que se recibió.",
   extraPorPersona: 0,
   incluidas: { dia: 12, pernocte: 12 },
   maxPernocte: 12,
