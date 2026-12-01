@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quinta Mon Ami — Casa quinta en Parada Robles</title>
+  <meta name="description" content="Quinta Mon Ami: casa quinta para hasta 12 personas en Parada Robles, Exaltación de la Cruz. Pileta, deck, parrilla y parque. Alquiler por fin de semana, semana o quincena." />
+  <meta property="og:title" content="Quinta Mon Ami — Casa quinta en Parada Robles" />
+  <meta property="og:description" content="Casa entera para hasta 12 personas. Pileta con playa húmeda, deck, parrilla y parque de 1.500 m²." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#2f5d3a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Mientras no haya fotos: fondo verde en lugar de la foto de portada.
+       Cuando esté images/hero.jpg, se ve sola (styles.css la usa de fondo). */
+    .hero { background-color: #2f5d3a; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav">
+    <a href="#inicio" class="nav__brand">🌿 Quinta Mon Ami</a>
+    <nav class="nav__links">
+      <a href="#la-casa">La casa</a>
+      <a href="#precios">Precios</a>
+      <a href="#disponibilidad">Disponibilidad</a>
+      <a href="#contacto" class="nav__cta">Consultar</a>
+    </nav>
+    <div class="nav__social">
+      <a href="https://wa.me/5491165087627?text=Hola!%20Quiero%20consultar%20por%20la%20quinta" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.489-.915zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+      </a>
+      <a href="https://www.instagram.com/quintamonami_/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      </a>
+      <a href="https://www.google.com/maps/search/?api=1&query=Quinta%20Mon%20Ami%20Parada%20Robles" target="_blank" rel="noopener" aria-label="Ubicación" title="Ubicación">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-4.198 0-8 3.403-8 7.602 0 4.198 3.469 9.21 8 16.398 4.531-7.188 8-12.2 8-16.398C20 3.403 16.198 0 12 0zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section id="inicio" class="hero">
+    <div class="hero__overlay"></div>
+    <div class="hero__content">
+      <p class="hero__eyebrow">Parada Robles · Exaltación de la Cruz</p>
+      <h1>Tu casa en el verde,<br />a una hora de CABA</h1>
+      <p class="hero__sub">Casa quinta entera para <strong>hasta 12 personas</strong>. Pileta con playa húmeda, deck a la sombra, parrilla y parque. 🌿</p>
+      <div class="hero__actions">
+        <a href="#disponibilidad" class="btn btn--primary">Ver disponibilidad</a>
+        <a href="https://wa.me/5491165087627?text=Hola!%20Quiero%20consultar%20por%20la%20quinta" class="btn btn--whatsapp" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES RÁPIDAS ===== -->
+  <section class="quick">
+    <div class="quick__item"><span>👥</span><strong>12</strong><small>personas</small></div>
+    <div class="quick__item"><span>🛏️</span><strong>4</strong><small>habitaciones</small></div>
+    <div class="quick__item"><span>🚿</span><strong>2</strong><small>baños completos</small></div>
+    <div class="quick__item"><span>🏊</span><strong>9,5×3,5</strong><small>pileta</small></div>
+    <div class="quick__item"><span>🌳</span><strong>1.500</strong><small>m² de lote</small></div>
+  </section>
+
+  <!-- ===== LA CASA ===== -->
+  <section id="la-casa" class="section">
+    <div class="section__head">
+      <p class="eyebrow">La casa</p>
+      <h2>Todo listo para tu grupo</h2>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card__icon">🛏️</div>
+        <h3>4 habitaciones</h3>
+        <p>Cada una con cama matrimonial y cama individual, ventilador de techo y estantes para la ropa. 12 plazas en total.</p>
+      </article>
+      <article class="card">
+        <div class="card__icon">🚿</div>
+        <h3>2 baños completos</h3>
+        <p>Con inodoro, bidet, ducha y lavamanos.</p>
+      </article>
+      <article class="card">
+        <div class="card__icon">🍳</div>
+        <h3>Cocina comedor</h3>
+        <p>Integrada y completamente equipada: cocina industrial, heladera con freezer y freezer de pozo.</p>
+      </article>
+      <article class="card">
+        <div class="card__icon">📶</div>
+        <h3>Wifi y TV</h3>
+        <p>Wifi y TV LED de 40". Cochera para 2 o 3 autos.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== EL EXTERIOR ===== -->
+  <section id="exterior" class="section section--alt">
+    <div class="section__head">
+      <p class="eyebrow">El exterior · 1.500 m²</p>
+      <h2>Para pasar el día afuera</h2>
+    </div>
+    <div class="predio">
+      <ul class="predio__list">
+        <li>🏊 Pileta de <strong>9,50 × 3,50</strong> con playa húmeda (de 1,20 a 1,90 m)</li>
+        <li>🌤️ Deck exterior para estar afuera sin estar al sol</li>
+        <li>🪑 Sillones, mesa y bancos para exterior</li>
+        <li>🍖 Parrilla</li>
+        <li>🌳 Parque</li>
+        <li>🚗 Cochera para 2 o 3 autos</li>
+      </ul>
+      <!-- Cuando haya fotos: poner images/parque.jpg y se ve acá (styles.css la usa de fondo). -->
+      <div class="predio__photo" role="img" aria-label="Foto del parque y la pileta" style="background-color:#dfe8dc"></div>
+    </div>
+  </section>
+
+  <!-- ===== GALERÍA =====
+       Lista para cuando lleguen las fotos y videos: copiarlos en clientes/monami/public/images y /videos,
+       agregar un <img> o <video> por archivo (como en la web de La Poro) y sacar el atributo hidden. -->
+  <section id="galeria" class="section" hidden>
+    <div class="section__head">
+      <p class="eyebrow">Galería</p>
+      <h2>Así se vive la quinta</h2>
+    </div>
+    <div class="gallery">
+      <!-- <img class="gallery__item--wide" src="images/hero.jpg" alt="Pileta con playa húmeda" loading="lazy" /> -->
+    </div>
+    <div class="videos">
+      <!-- <video class="video--vertical" controls muted preload="metadata" playsinline><source src="videos/recorrido.mp4" type="video/mp4" /></video> -->
+    </div>
+  </section>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lightbox__close" aria-label="Cerrar">&times;</button>
+    <img class="lightbox__img" src="" alt="" />
+  </div>
+
+  <!-- ===== PRECIOS ===== -->
+  <section id="precios" class="section">
+    <div class="section__head">
+      <p class="eyebrow">Precios</p>
+      <h2>Precio por día, por la casa entera</h2>
+      <p class="section__lead">Mismo precio cualquier día de la semana y sin importar cuántos sean (hasta 12).</p>
+    </div>
+    <div class="prices">
+      <article class="price price--featured">
+        <p class="price__tag">Enero</p>
+        <p class="price__amount">$280.000</p>
+        <p class="price__note">por día</p>
+      </article>
+      <article class="price">
+        <p class="price__tag">Febrero</p>
+        <p class="price__amount">$250.000</p>
+        <p class="price__note">por día</p>
+      </article>
+      <article class="price">
+        <p class="price__tag">Marzo</p>
+        <p class="price__amount">$230.000</p>
+        <p class="price__note">por día</p>
+      </article>
+      <article class="price">
+        <p class="price__tag">Carnaval</p>
+        <p class="price__amount">$1.400.000</p>
+        <p class="price__note">Finde largo completo, del 6 al 9 de febrero (4 días a $350.000)</p>
+      </article>
+    </div>
+    <p class="prices__foot">Mínimo 1 noche (2 días). Se alquila por fin de semana, semana o quincena. Incluye artículos de limpieza y la luz de la estadía. Ropa de cama, toallas, carbón o leña los trae cada huésped.</p>
+  </section>
+
+  <!-- ===== REGLAS DE LA CASA ===== -->
+  <section id="reglas" class="section section--alt">
+    <div class="section__head">
+      <p class="eyebrow">Reserva y reglas</p>
+      <h2>Simple y claro</h2>
+    </div>
+    <ul class="rules">
+      <li><span>📅</span><div><strong>Seña del 50%</strong><p>Con la seña la fecha queda bloqueada a tu nombre. El resto se abona al llegar.</p></div></li>
+      <li><span>💵</span><div><strong>Depósito de $300.000</strong><p>En efectivo al ingresar. Si a las 48 h la casa está en perfectas condiciones, se devuelve entero.</p></div></li>
+      <li><span>🕘</span><div><strong>Horarios</strong><p>Ingreso de 9 a 10 h y salida de 19 a 20 h.</p></div></li>
+      <li><span>🛏️</span><div><strong>Traé ropa de cama y toallas</strong><p>Sábanas, almohadas, frazadas, toallas y toallones los trae cada huésped.</p></div></li>
+      <li><span>🐶</span><div><strong>Pet friendly</strong><p>Tus mascotas son bienvenidas, sin manchas en las paredes ni residuos dentro de la casa.</p></div></li>
+      <li><span>🚫</span><div><strong>Sin eventos</strong><p>No se alquila para fiestas, eventos ni cumpleaños.</p></div></li>
+    </ul>
+  </section>
+
+  <!-- ===== DISPONIBILIDAD (calendario; las fechas se cargan desde el panel) ===== -->
+  <section id="disponibilidad" class="section">
+    <div class="section__head">
+      <p class="eyebrow">Disponibilidad</p>
+      <h2>Fechas ocupadas</h2>
+      <p class="section__lead">Los días marcados ya están reservados. Consultá para confirmar tu fecha.</p>
+    </div>
+    <div id="calendar" class="calendar">
+      <div class="calendar__loading">Cargando calendario…</div>
+    </div>
+    <div class="calendar__legend">
+      <span><i class="dot dot--free"></i> Disponible</span>
+      <span><i class="dot dot--busy"></i> Ocupado</span>
+    </div>
+  </section>
+
+  <!-- ===== UBICACIÓN ===== -->
+  <section id="ubicacion" class="section section--alt">
+    <div class="section__head">
+      <p class="eyebrow">Ubicación</p>
+      <h2>Barrio Parque Parada Robles</h2>
+      <p class="section__lead">Barrio semiprivado y residencial en Exaltación de la Cruz, zona norte. A una hora de CABA y de zona oeste. Saliendo del barrio hay supermercados, verdulerías y una plaza para los chicos.</p>
+    </div>
+    <p class="map__link">
+      <a href="https://www.google.com/maps/search/?api=1&query=Quinta%20Mon%20Ami%20Parada%20Robles" target="_blank" rel="noopener">📍 Ver en Google Maps (con reseñas)</a>
+    </p>
+  </section>
+
+  <!-- ===== CONTACTO ===== -->
+  <section id="contacto" class="contact">
+    <h2>¿Consultamos tu fecha?</h2>
+    <p>Escribinos y te pasamos disponibilidad y precio al toque. 🌿</p>
+    <div class="contact__links">
+      <a href="https://wa.me/5491165087627?text=Hola!%20Quiero%20consultar%20por%20la%20quinta" class="btn btn--whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.instagram.com/quintamonami_/" class="btn btn--ghost" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>🌿 Quinta Mon Ami — Parada Robles, Exaltación de la Cruz</p>
+    <p class="footer__small">Reserva directa con los dueños</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
