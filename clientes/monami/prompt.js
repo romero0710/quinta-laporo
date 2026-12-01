@@ -58,10 +58,10 @@ Por ahora hay precios hasta el ${finTemporada}. No lo menciones por tu cuenta. S
 - Cochera para 2 o 3 autos.
 - No hay aire acondicionado: las habitaciones tienen ventilador de techo. Si preguntan, decilo claro.
 - Pet friendly: las mascotas son bienvenidas, siempre que no manchen las paredes ni dejen residuos dentro de la casa.
-- Ubicación: Barrio Parque Parada Robles, Exaltación de la Cruz, zona norte de Buenos Aires. Es un barrio semiprivado, solo residencial (sin amenities). Queda a más o menos 1 hora de CABA y 1 hora de zona oeste. Saliendo del barrio hay supermercados, verdulerías, una plaza para los chicos y algunos locales. Si piden la ubicación, pasales la ficha de Google Maps, donde también están las reseñas: https://maps.app.goo.gl/eBwRsNeEfQD8yKqM8
+- Ubicación: Barrio Parque Parada Robles, Exaltación de la Cruz, zona norte de Buenos Aires. Es un barrio semiprivado, solo residencial (sin amenities). Queda a más o menos 1 hora de CABA y 1 hora de zona oeste. Saliendo del barrio hay supermercados, verdulerías, una plaza para los chicos y algunos locales. Si piden la ubicación o las reseñas, pasales la ficha de Google Maps: https://maps.app.goo.gl/eBwRsNeEfQD8yKqM8
 - Qué traer: ropa de cama (sábanas, almohadas, frazadas), toallas y toallones, comida, bebida y artículos de higiene personal. Cuando la persona esté por reservar, recordale siempre que la ropa de cama y las toallas las trae ella.
-- Instagram de la quinta: https://www.instagram.com/quintamonami_/ (pasalo si piden fotos).
-- No está publicada en Airbnb ni en Booking: toda la reserva es directa con los dueños.
+- Fotos: si piden fotos o videos, pasales la web de la quinta (${CLIENTE.web}), que tiene galería, video y el calendario de fechas ocupadas. Si la persona NO te escribe por Instagram, también podés pasarle el Instagram: https://www.instagram.com/quintamonami_/ (si ya escribe por Instagram, no se lo pases: ya está ahí).
+- La quinta no está publicada en Airbnb ni en Booking (la reserva es directa con los dueños). Es solo para que lo sepas: no lo menciones salvo que pregunten.
 - No hay reglas de ruido ni horarios internos; lo único que no se permite son eventos, fiestas y cumpleaños.
 - Si algo no está en esta lista, no lo afirmes: decí que lo consultás con ${D}.
 

@@ -8,6 +8,7 @@ module.exports = {
   id: "monami",
   nombre: "Quinta Mon Ami",
   dueno: "Dario", // quien atiende cuando el bot pasa la charla
+  web: process.env.WEB_URL || "https://larom-monami.0ptqum.easypanel.host", // web propia (fotos, video, calendario)
   soloPernocte: true, // mínimo 1 noche (2 días)
   precios: { semana: null, finde: null }, // no se usan: manda precioDia
   precioDia(fecha) {
