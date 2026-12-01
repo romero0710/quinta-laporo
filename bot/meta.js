@@ -60,4 +60,32 @@ async function obtenerNombre(id, canal) {
   }
 }
 
-module.exports = { configurado, enviarTexto, marcarLeido, obtenerNombre };
+// Cuentas propias (id de la página de Facebook y de su Instagram). La app de Meta manda a este servidor los
+// mensajes de TODAS las páginas suscriptas (por ejemplo las de clientes de la agencia): solo atendemos las nuestras.
+// Se pueden fijar con META_CUENTAS (ids separados por coma); si no, se averiguan con el token de la página al arrancar.
+const cuentasPropias = new Set(String(process.env.META_CUENTAS || "").split(",").map((s) => s.trim()).filter(Boolean));
+
+async function cargarCuentasPropias() {
+  if (!configurado() || cuentasPropias.size) return cuentasPropias;
+  try {
+    const res = await fetch(`https://graph.facebook.com/${API_VERSION}/me?fields=id,name,instagram_business_account`, {
+      headers: { Authorization: `Bearer ${process.env.META_PAGE_TOKEN}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error?.message || res.status);
+    if (j.id) cuentasPropias.add(String(j.id));
+    if (j.instagram_business_account?.id) cuentasPropias.add(String(j.instagram_business_account.id));
+    console.log(`[bot] Instagram/Messenger atiende solo: ${j.name || ""} (${[...cuentasPropias].join(", ")})`);
+  } catch (e) {
+    console.warn("[bot] no se pudieron averiguar los ids de la página (se atienden todas):", e.message);
+  }
+  return cuentasPropias;
+}
+
+// true si el aviso es de una cuenta nuestra. Si todavía no sabemos cuáles son, se atiende (como antes).
+function esCuentaPropia(id) {
+  return !cuentasPropias.size || cuentasPropias.has(String(id));
+}
+
+module.exports = { configurado, enviarTexto, marcarLeido, obtenerNombre, cargarCuentasPropias, esCuentaPropia };

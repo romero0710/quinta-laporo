@@ -4,6 +4,7 @@ const path = require("path");
 const Anthropic = require("@anthropic-ai/sdk");
 const SYSTEM_PROMPT = require("./prompt");
 const { calcularDisponibilidad } = require("../lib/precios");
+const CLIENTE = require("../lib/cliente");
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.CLAUDE_EFFORT || "low";
@@ -12,7 +13,7 @@ const MAX_VUELTAS_HERRAMIENTAS = 6;
 const MAX_TOKENS = 1500; // alcanza para 3 burbujas cortas más las herramientas
 // Freno contra spam o gente que juega con el bot: pasado el límite, el bot se calla en esa charla hasta el día siguiente.
 const LIMITE_DIARIO = Number(process.env.BOT_LIMITE_DIARIO || 30); // mensajes por persona por día
-const AVISO_LIMITE = "Te paso con Lauti, que te escribe en breve 🙌";
+const AVISO_LIMITE = `Te paso con ${CLIENTE.dueno}, que te escribe en breve 🙌`;
 
 const DATA_DIR = path.join(__dirname, "..", "data");
 const CONV_DIR = path.join(DATA_DIR, "bot", "conversaciones");
@@ -143,7 +144,7 @@ const TOOLS = [
   {
     name: "avisar_a_lauti",
     description:
-      "Le avisa a Lauti (el dueño) que tiene que intervenir: la persona quiere reservar o señar, quiere visitar la quinta, " +
+      `Le avisa a ${CLIENTE.dueno} (el dueño) que tiene que intervenir: la persona quiere reservar o señar, quiere visitar la quinta, ` +
       "pide descuento, pregunta algo que no sabés, o hay una queja. No la uses para lo que ya pudiste responder vos " +
       "(precio, disponibilidad, ubicación, datos de la quinta).",
     strict: true,
@@ -153,14 +154,14 @@ const TOOLS = [
       required: ["motivo", "resumen"],
       properties: {
         motivo: { type: "string", enum: ["reservar", "visitar", "descuento", "consulta", "queja"] },
-        resumen: { type: "string", description: "Resumen real de la charla para Lauti, en una o dos frases: fechas, día o pernocte, personas, total cotizado y qué necesita. Nunca un texto de relleno." },
+        resumen: { type: "string", description: `Resumen real de la charla para ${CLIENTE.dueno}, en una o dos frases: fechas, día o pernocte, personas, total cotizado y qué necesita. Nunca un texto de relleno.` },
       },
     },
   },
   {
     name: "cortar_charla",
     description:
-      "Corta la charla hasta mañana: el bot deja de responderle a esta persona por hoy y se le avisa a Lauti. " +
+      `Corta la charla hasta mañana: el bot deja de responderle a esta persona por hoy y se le avisa a ${CLIENTE.dueno}. ` +
       "Usala solo cuando la persona lleva 3 mensajes seguidos que no tienen nada que ver con alquilar la quinta " +
       "(bromas, insultos, pruebas, pedidos de otras cosas). Una consulta normal, aunque sea rara, no cuenta.",
     strict: true,
@@ -318,7 +319,7 @@ async function responder(textosNuevos, ctx) {
     (conv.nombre ? ` Figura como "${conv.nombre}".` : "") +
     // Primera respuesta del bot en esta charla (el saludo automático de un anuncio no cuenta).
     (conv.turnos.some((t) => t.role === "assistant" && !t.noEnviado && t.de !== "anuncio") ? "" :
-      " Es tu primera respuesta en esta charla: en la primera burbuja presentate como el asistente virtual con IA de la Quinta La Poro, en una frase corta, y seguí con la respuesta.") });
+      ` Es tu primera respuesta en esta charla: en la primera burbuja presentate como el asistente virtual con IA de la ${CLIENTE.nombre}, en una frase corta, y seguí con la respuesta.`) });
 
   let respuestaFinal = "";
   const acciones = [];
@@ -335,7 +336,7 @@ async function responder(textosNuevos, ctx) {
     });
 
     if (response.stop_reason === "refusal") {
-      respuestaFinal = "Disculpá, eso no lo puedo responder por acá. Si querés, le aviso a Lauti para que te escriba.";
+      respuestaFinal = `Disculpá, eso no lo puedo responder por acá. Si querés, le aviso a ${CLIENTE.dueno} para que te escriba.`;
       break;
     }
 

@@ -25,7 +25,7 @@ const enCurso = new Map(); // conversación → promesa de la respuesta actual (
 const salud = { ultimoOk: null, ultimoError: null };
 const AVISO_FALLA_MS = 3600000; // a Lauti, como mucho un aviso por hora
 const DISCULPA_MS = 6 * 3600000; // al cliente, como mucho una disculpa cada 6 h por charla
-const DISCULPA = "¡Hola! En este momento no puedo responderte, pero ya le avisé a Lauti y te escribe en un rato.";
+const DISCULPA = `¡Hola! En este momento no puedo responderte, pero ya le avisé a ${require("../lib/cliente").dueno} y te escribe en un rato.`;
 const disculpados = new Map(); // conversación → cuándo se le mandó la disculpa
 let ultimoAvisoFalla = 0;
 
@@ -291,6 +291,26 @@ function verificar(req, res) {
   return res.sendStatus(403);
 }
 
+// Agencia: la app de Meta manda a este servidor los avisos de todas las cuentas suscriptas. Los de otros clientes
+// se reenvían tal cual (con la misma firma) al servidor de ese cliente, que corre su propia copia del bot.
+// REENVIOS="idPagina=https://cliente.ejemplo.com,idInstagram=https://cliente.ejemplo.com,idNumeroWhatsApp=https://..."
+const REENVIOS = new Map(String(process.env.REENVIOS || "").split(",").map((par) => par.split("=").map((x) => x.trim()))
+  .filter(([id, url]) => id && /^https:\/\//.test(url || "")).map(([id, url]) => [id, url.replace(/\/+$/, "")]));
+
+function reenviar(req, ids) {
+  const destinos = new Set(ids.map((id) => REENVIOS.get(String(id))).filter(Boolean));
+  for (const base of destinos) {
+    fetch(base + req.path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Hub-Signature-256": req.get("X-Hub-Signature-256") || "" },
+      body: req.rawBody,
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((r) => console.log(`[bot] reenviado a ${base}${req.path}: ${r.status}`))
+      .catch((e) => console.warn(`[bot] no se pudo reenviar a ${base}${req.path}:`, e.message));
+  }
+}
+
 function firmaOk(req, res) {
   if (wa.firmaValida(req.rawBody, req.get("X-Hub-Signature-256"))) return true;
   console.warn("[bot] aviso de Meta rechazado: la firma no coincide (revisar WHATSAPP_APP_SECRET)");
@@ -309,6 +329,7 @@ function crearRouter({ leerOcupadas }) {
     if (!firmaOk(req, res)) return;
     // Responder enseguida: si Meta no recibe 200 rápido, reintenta.
     res.sendStatus(200);
+    reenviar(req, (req.body?.entry || []).flatMap((e) => (e.changes || []).map((c) => c.value?.metadata?.phone_number_id)));
     const cantidad = (req.body?.entry || []).reduce(
       (n, e) => n + (e.changes || []).reduce((m, c) => m + (c.value?.messages?.length || 0), 0), 0);
     if (cantidad) console.log(`[bot] llegaron ${cantidad} mensaje(s) de WhatsApp`);
@@ -321,6 +342,12 @@ function crearRouter({ leerOcupadas }) {
       for (const change of entry.changes || []) {
         const value = change.value || {};
         if (change.field !== "messages" || !Array.isArray(value.messages)) continue;
+        // La app puede tener más números (clientes de la agencia): solo atendemos el nuestro.
+        const numero = value.metadata?.phone_number_id;
+        if (numero && process.env.WHATSAPP_PHONE_NUMBER_ID && String(numero) !== String(process.env.WHATSAPP_PHONE_NUMBER_ID)) {
+          console.log(`[bot] ignorado: WhatsApp de otro número (${numero}), no es de esta quinta`);
+          continue;
+        }
         const nombres = Object.fromEntries((value.contacts || []).map((c) => [c.wa_id, c.profile?.name]));
         for (const msg of value.messages) {
           if (!msg.id || yaVisto(msg.id)) continue;
@@ -342,11 +369,16 @@ function crearRouter({ leerOcupadas }) {
   router.post("/webhook/meta", (req, res) => {
     if (!firmaOk(req, res)) return;
     res.sendStatus(200);
+    reenviar(req, (req.body?.entry || []).map((e) => e.id));
     const objeto = req.body?.object; // "instagram" o "page" (Messenger)
     const canal = objeto === "instagram" ? "instagram" : objeto === "page" ? "messenger" : null;
     if (!canal) return;
     const prefijo = canal === "instagram" ? "ig_" : "fb_";
-    const eventos = (req.body.entry || []).flatMap((e) => (e.messaging || []).map((m) => ({ ...m, cuenta: e.id })));
+    const ajenas = (req.body.entry || []).filter((e) => !meta.esCuentaPropia(e.id));
+    if (ajenas.length) console.log(`[bot] ignorado: aviso de otra cuenta (${ajenas.map((e) => e.id).join(", ")}), no es de esta quinta`);
+    const eventos = (req.body.entry || [])
+      .filter((e) => meta.esCuentaPropia(e.id))
+      .flatMap((e) => (e.messaging || []).map((m) => ({ ...m, cuenta: e.id })));
     if (eventos.length) console.log(`[bot] llegaron ${eventos.length} evento(s) de ${CANALES[canal].nombre}`);
     if (!metaActivo()) {
       if (eventos.length) console.warn("[bot] Instagram/Messenger inactivo: falta META_PAGE_TOKEN u otra variable");
