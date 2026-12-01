@@ -1,4 +1,6 @@
 try { require("dotenv").config(); } catch (e) { /* dotenv opcional */ }
+// La app "router" de la agencia usa este mismo repo con MODO=router: solo reparte los avisos de Meta (ver router.js).
+if (process.env.MODO === "router") return require("./router");
 const express = require("express");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -56,7 +58,7 @@ if (CLIENTE.id === "laporo") {
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
   else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/styles.css"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---
