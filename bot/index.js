@@ -321,6 +321,12 @@ function crearRouter({ leerOcupadas }) {
       for (const change of entry.changes || []) {
         const value = change.value || {};
         if (change.field !== "messages" || !Array.isArray(value.messages)) continue;
+        // La app puede tener más números (clientes de la agencia): solo atendemos el nuestro.
+        const numero = value.metadata?.phone_number_id;
+        if (numero && process.env.WHATSAPP_PHONE_NUMBER_ID && String(numero) !== String(process.env.WHATSAPP_PHONE_NUMBER_ID)) {
+          console.log(`[bot] ignorado: WhatsApp de otro número (${numero}), no es de esta quinta`);
+          continue;
+        }
         const nombres = Object.fromEntries((value.contacts || []).map((c) => [c.wa_id, c.profile?.name]));
         for (const msg of value.messages) {
           if (!msg.id || yaVisto(msg.id)) continue;
@@ -346,7 +352,11 @@ function crearRouter({ leerOcupadas }) {
     const canal = objeto === "instagram" ? "instagram" : objeto === "page" ? "messenger" : null;
     if (!canal) return;
     const prefijo = canal === "instagram" ? "ig_" : "fb_";
-    const eventos = (req.body.entry || []).flatMap((e) => (e.messaging || []).map((m) => ({ ...m, cuenta: e.id })));
+    const ajenas = (req.body.entry || []).filter((e) => !meta.esCuentaPropia(e.id));
+    if (ajenas.length) console.log(`[bot] ignorado: aviso de otra cuenta (${ajenas.map((e) => e.id).join(", ")}), no es de esta quinta`);
+    const eventos = (req.body.entry || [])
+      .filter((e) => meta.esCuentaPropia(e.id))
+      .flatMap((e) => (e.messaging || []).map((m) => ({ ...m, cuenta: e.id })));
     if (eventos.length) console.log(`[bot] llegaron ${eventos.length} evento(s) de ${CANALES[canal].nombre}`);
     if (!metaActivo()) {
       if (eventos.length) console.warn("[bot] Instagram/Messenger inactivo: falta META_PAGE_TOKEN u otra variable");
