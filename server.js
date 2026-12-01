@@ -248,5 +248,6 @@ app.listen(PORT, () => {
   console.log(bot.botActivo() ? "Bot de WhatsApp: activo" : "Bot de WhatsApp: inactivo (faltan variables de entorno o BOT_ACTIVO=no)");
   if (require("./bot/whatsapp").configurado()) require("./bot/whatsapp").diagnostico();
   console.log(bot.metaActivo() ? "Bot de Instagram/Messenger: activo" : "Bot de Instagram/Messenger: inactivo (falta META_PAGE_TOKEN)");
+  console.log(require("./bot/mail").configurado() ? `Avisos por mail: activos (a ${String(process.env.AVISOS_EMAIL).split(",").length} dirección/es)` : "Avisos por mail: inactivos (faltan AVISOS_EMAIL o SMTP_*)");
   if (bot.metaActivo()) require("./bot/meta").cargarCuentasPropias();
 });
