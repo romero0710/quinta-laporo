@@ -48,11 +48,14 @@ app.use(["/admin.html", "/admin.js", "/admin-chats.js"], (req, res, next) => {
 // Cada copia del servidor atiende un cliente (variable CLIENTE). La web pública de public/ es la de la Quinta La Poro:
 // las copias de otros clientes sirven su propia web si tienen clientes/<id>/public, y del resto solo el panel.
 const CLIENTE = require("./lib/cliente");
+const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
 app.get("/admin.html", (req, res) => {
   const html = fs.readFileSync(path.join(__dirname, "public", "admin.html"), "utf8");
-  res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre));
+  // Si el cliente tiene paleta propia (clientes/<id>/public/tema.css), el panel también la usa.
+  const tema = CLIENTE.id !== "laporo" && fs.existsSync(path.join(publicCliente, "tema.css"))
+    ? '<link rel="stylesheet" href="tema.css" />\n' : "";
+  res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre).replace("</head>", tema + "</head>"));
 });
-const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
 if (CLIENTE.id === "laporo") {
   app.use(express.static(path.join(__dirname, "public")));
 } else {

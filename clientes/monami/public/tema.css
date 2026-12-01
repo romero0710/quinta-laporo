@@ -1,0 +1,19 @@
+/* Paleta propia de Quinta Mon Ami: todo en verdes (La Poro usa terracota).
+   La usan la web (index.html) y el panel (/admin.html la carga sola si existe). */
+:root {
+  --green: #2f6b4f;
+  --green-dark: #1f4a37;
+  --terra: #5b9a6b;
+  --terra-dark: #477d55;
+  --cream: #f6f8f2;
+  --cream-2: #e8efe2;
+  --shadow: 0 12px 30px rgba(31, 74, 55, 0.12);
+}
+.hero { background-color: #1f4a37; }
+
+/* Panel */
+.login input { border-color: #dbe6d6; }
+.chat-item { border-bottom-color: #e4ece0; }
+.tag--pausa { background: #dcebe0; }
+.burbuja--bot { background: #e6f2ea; }
+.burbuja--lauti, .burbuja--auto { background: #c8e2cf; }
