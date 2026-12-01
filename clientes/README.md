@@ -1,0 +1,27 @@
+# Clientes de la agencia
+
+Cada quinta que usa el bot tiene su carpeta acá y corre **su propia copia** del servidor
+(una app aparte en Easypanel, con sus datos y su panel). El código es el mismo para todos.
+
+```
+clientes/
+  laporo/       ← Quinta La Poro (la nuestra, la que viene por defecto)
+    config.js   ← precios, capacidad, horarios, fiestas, descuentos, nombre y quién atiende
+    prompt.js   ← lo que sabe y cómo habla el bot de esa quinta
+    public/     ← (opcional) web propia; si no hay, la copia muestra solo el panel
+```
+
+## Sumar un cliente nuevo
+1. Copiar `clientes/laporo/` a `clientes/<id>/` y cambiar `config.js` y `prompt.js` con los datos del cliente.
+2. En Easypanel, crear una app nueva desde este repo con sus propias variables:
+   - `CLIENTE=<id>`, `ADMIN_PASSWORD`, `ANTHROPIC_API_KEY`
+   - `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN` (los mismos de la app de Meta: la firma es de la app)
+   - `META_PAGE_TOKEN` (token de la página del cliente, sacado con el usuario del sistema) y `META_APP_ID`
+   - WhatsApp, si tiene: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`
+   - `LAUTI_WHATSAPP`: el número que recibe los avisos de reserva de ese cliente
+3. En la app de **Quinta La Poro** (la que recibe los webhooks de Meta), agregar a `REENVIOS` los ids del cliente
+   apuntando a su app: `REENVIOS=idPagina=https://cliente.dominio,idInstagram=https://cliente.dominio`
+   (y el id del número de WhatsApp si tiene). Separar varios con coma.
+4. Recién ahí suscribir la página/Instagram del cliente a la app en Meta for Developers.
+
+Cada copia solo atiende sus propias cuentas (las averigua con su `META_PAGE_TOKEN`) e ignora el resto.

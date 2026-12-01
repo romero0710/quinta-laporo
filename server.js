@@ -43,7 +43,21 @@ app.use(["/admin.html", "/admin.js", "/admin-chats.js"], (req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname, "public")));
+// Cada copia del servidor atiende un cliente (variable CLIENTE). La web pública de public/ es la de la Quinta La Poro:
+// las copias de otros clientes sirven su propia web si tienen clientes/<id>/public, y del resto solo el panel.
+const CLIENTE = require("./lib/cliente");
+app.get("/admin.html", (req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, "public", "admin.html"), "utf8");
+  res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre));
+});
+const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
+if (CLIENTE.id === "laporo") {
+  app.use(express.static(path.join(__dirname, "public")));
+} else {
+  if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
+  else app.get("/", (req, res) => res.redirect("/admin.html"));
+  app.get(["/admin.js", "/admin-chats.js", "/styles.css"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+}
 
 // --- Helpers ---
 function readOccupied() {
@@ -224,7 +238,7 @@ app.post("/api/occupied", checkAuth, (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Quinta La Poro escuchando en http://localhost:${PORT}`);
+  console.log(`${CLIENTE.nombre} escuchando en http://localhost:${PORT}`);
   iniciarCopias();
   console.log(bot.botActivo() ? "Bot de WhatsApp: activo" : "Bot de WhatsApp: inactivo (faltan variables de entorno o BOT_ACTIVO=no)");
   if (require("./bot/whatsapp").configurado()) require("./bot/whatsapp").diagnostico();
