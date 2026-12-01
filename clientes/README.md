@@ -25,3 +25,6 @@ clientes/
 4. Recién ahí suscribir la página/Instagram del cliente a la app en Meta for Developers.
 
 Cada copia solo atiende sus propias cuentas (las averigua con su `META_PAGE_TOKEN`) e ignora el resto.
+
+Guía paso a paso del primer cliente (Quinta Mon Ami), con tokens, Easypanel y suscripción de webhooks:
+la carpeta compartida del proyecto, `agencia/clientes/monami-activacion.md`.
