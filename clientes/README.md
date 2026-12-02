@@ -28,3 +28,10 @@ Cada copia solo atiende sus propias cuentas (las averigua con su `META_PAGE_TOKE
 
 Guía paso a paso del primer cliente (Quinta Mon Ami), con tokens, Easypanel y suscripción de webhooks:
 la carpeta compartida del proyecto, `agencia/clientes/monami-activacion.md`.
+
+## Avisos por mail (opcional)
+Si el dueño no usa WhatsApp (o como respaldo), el bot le manda cada aviso por mail. Variables de la app del cliente:
+`AVISOS_EMAIL` (destinatario/s, separados por coma), `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASS`, `AVISOS_DE` (remitente).
+- Resend: `SMTP_HOST=smtp.resend.com`, `SMTP_USER=resend`, `SMTP_PASS` = la API key, `AVISOS_DE=avisos@larom.cloud` (dominio verificado en Resend).
+- Gmail: `SMTP_HOST=smtp.gmail.com`, `SMTP_USER` = la cuenta, `SMTP_PASS` = contraseña de aplicación.
+Con `AVISOS_WHATSAPP=no` se dejan de mandar por WhatsApp. Siempre quedan en la pestaña Avisos del panel.

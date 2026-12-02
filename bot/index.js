@@ -8,6 +8,7 @@ const path = require("path");
 const express = require("express");
 const wa = require("./whatsapp");
 const meta = require("./meta");
+const mail = require("./mail");
 const agente = require("./agente");
 
 const ESPERA_MS = Number(process.env.BOT_ESPERA_MS || 15000); // junta mensajes seguidos en una sola respuesta (la gente manda 2 o 3 mensajes cortos)
@@ -64,7 +65,10 @@ function metaActivo() {
 async function notificarLauti(aviso) {
   const destino = process.env.LAUTI_WHATSAPP;
   console.log(`[bot] AVISO para Lauti (${aviso.motivo}) de ${aviso.nombre || ""} por ${aviso.canal}: ${aviso.resumen}`);
-  if (!destino || !wa.configurado()) return;
+  if (mail.configurado()) {
+    mail.enviarAviso(aviso).catch((e) => console.warn("[bot] no se pudo mandar el aviso por mail:", e.message));
+  }
+  if (!destino || !wa.configurado() || process.env.AVISOS_WHATSAPP === "no") return;
   const texto =
     `🔔 *${aviso.motivo.toUpperCase()}* — ${aviso.nombre || "Sin nombre"} por ${aviso.canal}\n` +
     `${aviso.resumen}\n\n${aviso.contacto}`;
