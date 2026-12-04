@@ -104,14 +104,15 @@
     updateCounter();
   }
 
-  // Pestañas: Disponibilidad, Conversaciones y Avisos
+  // Pestañas: Disponibilidad, Conversaciones, Avisos y Resumen del mes
   const tabs = document.querySelectorAll("[data-tab]");
   function mostrarTab(nombre) {
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === nombre)));
-    for (const t of ["disponibilidad", "conversaciones", "avisos"]) {
+    for (const t of ["disponibilidad", "conversaciones", "avisos", "resumen"]) {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== nombre);
     }
     window.QLPChats.refrescar(nombre);
+    if (nombre === "resumen") window.QLPResumen.cargar();
   }
   tabs.forEach((t) => t.addEventListener("click", () => mostrarTab(t.dataset.tab)));
 
@@ -136,7 +137,16 @@
     panelSec.classList.remove("hidden");
     await loadOccupied();
     render();
-    mostrarTab("disponibilidad");
+    window.QLPChats.cargarAvisos(); // para el contador de reservas pendientes
+    // El link del mail de aviso trae #chat=<id>: abre esa conversación directo.
+    const chat = new URLSearchParams(location.hash.slice(1)).get("chat");
+    if (chat) {
+      history.replaceState(null, "", location.pathname);
+      mostrarTab("conversaciones");
+      window.QLPChats.abrir(chat);
+    } else {
+      mostrarTab("disponibilidad");
+    }
   }
 
   loginBtn.addEventListener("click", async () => {

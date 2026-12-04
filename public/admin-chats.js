@@ -15,11 +15,21 @@
   const resumeBtn = $("chatResume");
   const chatMsg = $("chatMsg");
   const avisoListEl = $("avisoList");
+  const avisosBadge = $("avisosBadge");
+  const origenEl = $("chatOrigen");
 
   const QUIEN = { cliente: "Cliente", bot: "Bot", lauti: "Vos", anuncio: "Saludo del anuncio", auto: "Bot (pidió que escriba)" };
   const PAUSA_HORAS = 24 * 30; // "Pausar bot" deja la charla en tus manos hasta que la reactives (máx. 30 días)
 
+  const ESTADOS = [
+    ["pendiente", "Pendiente"],
+    ["confirmada", "Confirmada"],
+    ["caida", "No se concretó"],
+  ];
+  const plata = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
+
   let abierta = null; // id de la conversación abierta
+  let filtroAvisos = "todos";
   let timer = null;
   let onUnauthorized = () => {};
 
@@ -82,6 +92,7 @@
       tags.append(el("span", "tag", c.canal));
       if (c.pausado_hasta) tags.append(el("span", "tag tag--pausa", "Bot pausado"));
       if (c.silenciado) tags.append(el("span", "tag tag--pausa", "Bot callado hoy"));
+      if (c.origen) tags.append(el("span", "tag tag--anuncio", c.origen.tipo === "publicacion" ? "Posteo" : "Anuncio"));
       const quien = QUIEN[c.ultimo.de === "user" ? "cliente" : c.ultimo.de === "assistant" ? "bot" : c.ultimo.de] || "";
       b.append(top, tags, el("div", "chat-item__text", (quien ? quien + ": " : "") + c.ultimo.texto));
       b.addEventListener("click", () => abrir(c.id));
@@ -111,6 +122,8 @@
     if (abierta !== id) return; // cambió de charla mientras cargaba
     nameEl.textContent = nombreDe(c);
     pintarEstado(c);
+    origenEl.hidden = !c.origen;
+    if (c.origen) origenEl.textContent = textoOrigen(c.origen);
     const abajo = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 60;
     msgsEl.replaceChildren(...c.turnos.map((t) => {
       const b = el("div", `burbuja burbuja--${t.de}` + (t.no_enviado ? " burbuja--no-enviado" : ""), t.texto);
@@ -175,6 +188,81 @@
     cargarLista();
   });
 
+  function textoOrigen(o) {
+    const que = o.tipo === "publicacion" ? "un posteo" : "un anuncio";
+    return `📣 Vino de ${que}: ${o.titulo || (o.id ? "id " + o.id : "sin nombre")}`;
+  }
+
+  let ultimosAvisos = [];
+
+  function pintarBadge() {
+    const n = ultimosAvisos.filter((a) => a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente").length;
+    avisosBadge.hidden = !n;
+    avisosBadge.textContent = n;
+    avisosBadge.title = `${n} reserva${n === 1 ? "" : "s"} pendiente${n === 1 ? "" : "s"}`;
+  }
+
+  async function marcarEstado(a, estado, card) {
+    card.querySelectorAll(".estado-btn").forEach((b) => (b.disabled = true));
+    try {
+      const r = await api(`/api/admin/avisos/${encodeURIComponent(a.id)}/estado`, { method: "POST", body: JSON.stringify({ estado }) });
+      Object.assign(a, r.aviso);
+      pintarAvisos();
+    } catch (e) {
+      card.querySelectorAll(".estado-btn").forEach((b) => (b.disabled = false));
+      card.append(el("div", "msg msg--error", "❌ " + e.message));
+    }
+  }
+
+  function tarjetaAviso(a) {
+    const estado = a.motivo === "reservar" ? a.estado || "pendiente" : null;
+    const card = el("div", "aviso" + (estado ? " aviso--" + estado : ""));
+    const top = el("div", "aviso__top");
+    top.append(el("span", null, `${a.motivo} · ${a.nombre || "Sin nombre"} por ${a.canal}`), el("time", null, fecha(a.fecha)));
+    card.append(top, el("p", null, a.resumen));
+    const datos = el("div", "aviso__datos");
+    if (a.monto) datos.append(el("span", "tag", "Cotizado " + plata(a.monto)));
+    if (a.origen) datos.append(el("span", "tag tag--anuncio", textoOrigen(a.origen).replace("📣 ", "")));
+    if (datos.childNodes.length) card.append(datos);
+    if (estado) {
+      const fila = el("div", "aviso__estado");
+      fila.setAttribute("role", "group");
+      fila.setAttribute("aria-label", "Estado de la reserva");
+      fila.append(el("span", "aviso__estado-label", "¿Se concretó?"));
+      for (const [valor, texto] of ESTADOS) {
+        const b = el("button", "estado-btn", texto);
+        b.type = "button";
+        b.dataset.estado = valor;
+        b.setAttribute("aria-pressed", String(valor === estado));
+        b.addEventListener("click", () => { if (valor !== estado) marcarEstado(a, valor, card); });
+        fila.append(b);
+      }
+      card.append(fila);
+    }
+    if (a.waId) {
+      const acciones = el("div", "aviso__acciones");
+      const ver = el("button", "btn btn--ghost btn--sm", "Ver conversación");
+      ver.type = "button";
+      ver.addEventListener("click", () => {
+        window.QLPChats.mostrarTab("conversaciones");
+        abrir(a.waId);
+      });
+      acciones.append(ver);
+      card.append(acciones);
+    }
+    return card;
+  }
+
+  function pintarAvisos() {
+    pintarBadge();
+    const lista = ultimosAvisos.filter((a) =>
+      filtroAvisos === "todos" ? true :
+      filtroAvisos === "reservar" ? a.motivo === "reservar" :
+      a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente");
+    const vacio = filtroAvisos === "todos" ? "No hay avisos todavía." : filtroAvisos === "reservar" ? "No hay pedidos de reserva." : "No hay reservas pendientes. 🎉";
+    avisoListEl.replaceChildren(...(lista.length ? lista.map(tarjetaAviso) : [el("p", "vacio", vacio)]));
+  }
+
   async function cargarAvisos() {
     let data;
     try {
@@ -183,25 +271,15 @@
       avisoListEl.replaceChildren(el("p", "vacio", e.message));
       return;
     }
-    const items = data.avisos.map((a) => {
-      const card = el("div", "aviso");
-      const top = el("div", "aviso__top");
-      top.append(el("span", null, `${a.motivo} · ${a.nombre || "Sin nombre"} por ${a.canal}`), el("time", null, fecha(a.fecha)));
-      card.append(top, el("p", null, a.resumen));
-      if (a.waId) {
-        const ver = el("button", "btn btn--ghost btn--sm", "Ver conversación");
-        ver.type = "button";
-        ver.style.marginTop = "0.6rem";
-        ver.addEventListener("click", () => {
-          window.QLPChats.mostrarTab("conversaciones");
-          abrir(a.waId);
-        });
-        card.append(ver);
-      }
-      return card;
-    });
-    avisoListEl.replaceChildren(...(items.length ? items : [el("p", "vacio", "No hay avisos todavía.")]));
+    ultimosAvisos = data.avisos;
+    pintarAvisos();
   }
+
+  document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
+    filtroAvisos = b.dataset.filtro;
+    document.querySelectorAll("[data-filtro]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    pintarAvisos();
+  }));
 
   // Refresca lo que se está mirando mientras la pestaña está visible.
   function refrescar(tab) {
@@ -227,6 +305,8 @@
       this.mostrarTab = opciones.mostrarTab;
     },
     refrescar,
+    abrir,
+    cargarAvisos,
     detener() {
       clearInterval(timer);
       abierta = null;

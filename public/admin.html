@@ -65,6 +65,49 @@
     .aviso__top { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 700; color: var(--green-dark); }
     .aviso__top time { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
     .aviso p { margin: 0.4rem 0 0; white-space: pre-wrap; }
+    .aviso__estado { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.7rem; }
+    .aviso__estado-label { font-size: 0.85rem; color: var(--muted); margin-right: 0.2rem; }
+    .estado-btn { border: 2px solid #e3dcc9; background: #fff; color: var(--ink); border-radius: 999px; padding: 0.35rem 0.8rem; font: 600 0.85rem var(--font-body); cursor: pointer; min-height: 2.2rem; }
+    .estado-btn[aria-pressed="true"][data-estado="pendiente"] { background: #fff4d6; border-color: #e0b84a; }
+    .estado-btn[aria-pressed="true"][data-estado="confirmada"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .estado-btn[aria-pressed="true"][data-estado="caida"] { background: #eceae4; border-color: #b9b3a5; color: var(--muted); }
+    .aviso__datos { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+    .aviso--confirmada { border-left: 5px solid var(--green); }
+    .aviso--caida { opacity: 0.7; }
+    .aviso--pendiente { border-left: 5px solid #e0b84a; }
+    .aviso__acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .tag--anuncio { background: #e4eefb; color: #24508f; }
+    .filtros { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-bottom: 1rem; }
+    .filtro { border: 1px solid #d9d1bd; background: #fff; color: var(--ink); border-radius: 999px; padding: 0.35rem 0.85rem; font: 600 0.85rem var(--font-body); cursor: pointer; }
+    .filtro[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+    .detail__origen { font-size: 0.82rem; color: #24508f; margin-top: 0.2rem; }
+    .resumen__bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: center; margin-bottom: 1.2rem; }
+    .resumen__label { font-weight: 700; color: var(--green-dark); }
+    .resumen__mes { padding: 0.45rem 0.8rem; border: 2px solid #e3dcc9; border-radius: 12px; font: 1rem var(--font-body); background: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.8rem; }
+    .stat { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.9rem 1rem; }
+    .stat__label { font-size: 0.85rem; color: var(--muted); }
+    .stat__valor { font: 600 1.7rem var(--font-title); color: var(--green-dark); margin-top: 0.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .stat__detalle { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .delta { font-size: 0.8rem; font-weight: 700; margin-left: 0.3rem; white-space: nowrap; }
+    .delta--sube { color: var(--green); }
+    .delta--baja { color: #c0392b; }
+    .delta--igual { color: var(--muted); }
+    .stat--destacado { background: var(--green-dark); }
+    .stat--destacado .stat__label, .stat--destacado .stat__detalle { color: #d6e8dc; }
+    .stat--destacado .stat__valor { color: #fff; }
+    .stat--destacado .delta--sube, .stat--destacado .delta--baja, .stat--destacado .delta--igual { color: #fff; }
+    .resumen__titulo { color: var(--green-dark); font-size: 1.15rem; margin: 1.6rem 0 0.7rem; }
+    .tabla-wrap { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+    .tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 520px; }
+    .tabla th, .tabla td { padding: 0.6rem 0.8rem; text-align: right; border-bottom: 1px solid #eee5d3; font-variant-numeric: tabular-nums; }
+    .tabla th:first-child, .tabla td:first-child { text-align: left; max-width: 260px; overflow-wrap: anywhere; }
+    .tabla th { color: var(--muted); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .tabla tr:last-child td { border-bottom: 0; }
+    .resumen__ayuda { margin-top: 1.4rem; background: #fff; border-radius: var(--radius); padding: 0.8rem 1rem; box-shadow: var(--shadow); font-size: 0.9rem; }
+    .resumen__ayuda summary { cursor: pointer; font-weight: 700; color: var(--green-dark); }
+    .resumen__ayuda ul { margin: 0.6rem 0 0; padding-left: 1.1rem; }
+    .resumen__ayuda li { margin-bottom: 0.35rem; }
     .chat-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     [hidden] { display: none !important; }
     .volver { display: none; }
@@ -74,6 +117,19 @@
       .chats:not(.chats--abierta) .chats__detail { display: none; }
       .volver { display: inline-flex; }
       .burbuja { max-width: 90%; }
+      .admin { padding: 1.2rem 0.8rem 3rem; }
+      .tabs { gap: 0.35rem; }
+      .tab { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .stat { padding: 0.75rem 0.8rem; }
+      .stat__valor { font-size: 1.35rem; }
+      .tabla { min-width: 0; }
+      .tabla thead { display: none; }
+      .tabla tr { display: block; padding: 0.7rem 0.9rem; border-bottom: 1px solid #eee5d3; }
+      .tabla tr:last-child { border-bottom: 0; }
+      .tabla td { display: flex; justify-content: space-between; padding: 0.15rem 0; border: 0; }
+      .tabla td:first-child { display: block; max-width: none; font-weight: 700; color: var(--green-dark); margin-bottom: 0.3rem; }
+      .tabla td[data-label]::before { content: attr(data-label); color: var(--muted); }
     }
   </style>
 </head>
@@ -92,7 +148,8 @@
     <nav class="tabs" role="tablist">
       <button type="button" class="tab" role="tab" data-tab="disponibilidad" aria-selected="true">📅 Disponibilidad</button>
       <button type="button" class="tab" role="tab" data-tab="conversaciones" aria-selected="false">💬 Conversaciones</button>
-      <button type="button" class="tab" role="tab" data-tab="avisos" aria-selected="false">🔔 Avisos</button>
+      <button type="button" class="tab" role="tab" data-tab="avisos" aria-selected="false">🔔 Avisos<span id="avisosBadge" class="tab__badge" hidden></span></button>
+      <button type="button" class="tab" role="tab" data-tab="resumen" aria-selected="false">📊 Resumen del mes</button>
       <a href="/api/admin/copia" class="btn btn--ghost btn--sm" download title="Baja todo (fechas, charlas y avisos) para guardarlo fuera del servidor">💾 Copia</a>
       <button type="button" id="logoutBtn" class="btn btn--ghost btn--sm">Salir</button>
     </nav>
@@ -129,6 +186,7 @@
                 <button type="button" id="chatBack" class="btn btn--ghost btn--sm volver">‹ Volver</button>
                 <h2 id="chatName"></h2>
                 <div id="chatEstado" class="detail__estado"></div>
+                <div id="chatOrigen" class="detail__origen" hidden></div>
               </div>
               <div class="detail__acciones">
                 <button type="button" id="chatPause" class="btn btn--ghost btn--sm">⏸ Pausar bot</button>
@@ -148,11 +206,39 @@
 
     <div id="tab-avisos" class="hidden">
       <div class="admin__head"><p>Lo que el bot te pidió que mires: reservas, visitas, consultas que no supo responder.</p></div>
+      <div class="filtros" role="group" aria-label="Filtrar avisos">
+        <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="filtro" data-filtro="pendiente" aria-pressed="false">Reservas pendientes</button>
+        <button type="button" class="filtro" data-filtro="reservar" aria-pressed="false">Todas las reservas</button>
+      </div>
       <div id="avisoList" class="avisos"><p class="vacio">Cargando…</p></div>
+    </div>
+
+    <div id="tab-resumen" class="hidden">
+      <div class="resumen__bar">
+        <label for="resumenMes" class="resumen__label">Mes</label>
+        <select id="resumenMes" class="resumen__mes"></select>
+        <a id="resumenCsv" class="btn btn--ghost btn--sm" href="/api/admin/resumen.csv" download>⬇ Bajar CSV</a>
+      </div>
+      <div id="resumenBody"><p class="vacio">Cargando…</p></div>
+      <details class="resumen__ayuda">
+        <summary>¿Qué cuenta cada número?</summary>
+        <ul>
+          <li><strong>Conversaciones:</strong> charlas en las que el cliente escribió al menos una vez en el mes.</li>
+          <li><strong>Fuera de horario:</strong> charlas con algún mensaje del cliente entre las 22 y las 8. Las atendió el bot mientras dormías.</li>
+          <li><strong>Curiosos:</strong> charlas del mes en las que el bot no tuvo que avisarte nada.</li>
+          <li><strong>Calificados:</strong> charlas en las que la persona quiso reservar o visitar la quinta.</li>
+          <li><strong>Intervino el dueño:</strong> charlas en las que escribiste a mano y el bot se pausó.</li>
+          <li><strong>Plata cotizada:</strong> lo último que cotizó el bot en cada charla que pidió reservar.</li>
+          <li><strong>Confirmadas:</strong> las reservas que marcaste como "Confirmada" en Avisos.</li>
+          <li><strong>Por anuncio:</strong> de qué anuncio de Meta vino cada charla. Las que no vinieron de un anuncio van en "Sin anuncio".</li>
+        </ul>
+      </details>
     </div>
   </section>
 
   <script src="admin-chats.js"></script>
+  <script src="admin-resumen.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
