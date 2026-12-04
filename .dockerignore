@@ -3,3 +3,5 @@ npm-debug.log
 .env
 *.log
 .git
+data/alojamiento.json
+data/feriados-auto.json

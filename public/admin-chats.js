@@ -198,6 +198,14 @@
         });
         card.append(ver);
       }
+      // Una consulta que el bot no supo responder: la respuesta del dueño puede quedar como pregunta frecuente.
+      if (a.motivo === "consulta" && window.QLPAlojamiento) {
+        const faq = el("button", "btn btn--ghost btn--sm", "❓ Guardar respuesta para el bot");
+        faq.type = "button";
+        faq.style.margin = "0.6rem 0 0 0.4rem";
+        faq.addEventListener("click", () => window.QLPAlojamiento.abrirFaq(a.resumen));
+        card.append(faq);
+      }
       return card;
     });
     avisoListEl.replaceChildren(...(items.length ? items : [el("p", "vacio", "No hay avisos todavía.")]));

@@ -118,6 +118,7 @@ Después abrir http://localhost:8791
 - Cambiar ADMIN_PASSWORD cuando quiera (editar env en Easypanel + redeploy).
 
 ## Log
+- 2026-12-04: Pestaña "🏡 Mi alojamiento" en el panel: el dueño edita precios (semana, finde, feriado, adicional por persona), capacidad, horarios, qué tiene la casa, mascotas, fumar, reglas, qué traer, seña y depósito, y preguntas frecuentes. Se guarda en data/alojamiento.json (lib/alojamiento.js) y el bot lo usa desde el próximo mensaje (el prompt se arma en cada mensaje: bot/prompt.js). Feriados automáticos: lib/feriados.js baja feriados y puentes de api.argentinadatos.com al arrancar y cada día (data/feriados-auto.json; config/feriados.json queda de respaldo) y el dueño puede sumar o sacar días. Precio de feriado opcional (vacío = como finde; ej. sáb 200 + dom 200 + lun feriado 250 = 650). En Avisos, una "consulta" tiene el botón "Guardar respuesta para el bot" que la suma a las preguntas frecuentes. Descuentos por estadía y paquetes de fiestas sin cambios.
 - 2026-11-23: cotiza pernocte con gente que viene solo de día (personas = total, duermen = los que duermen; extra por lo que pase de 20 presentes o 15 durmiendo, hasta 30 en total). Antes daba error "máximo 20 para dormir".
 - 2026-11-13: el bot sabe que no hay aire acondicionado, solo ventilador de techo en todas las habitaciones.
 - 2026-11-12: En la primera respuesta de cada charla el bot se presenta como asistente virtual con IA (nota de sistema cuando todavía no hay respuestas del bot).

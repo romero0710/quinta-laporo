@@ -1,5 +1,5 @@
 {
-  "_nota": "Feriados nacionales y puentes turísticos de Argentina (fuente: api.argentinadatos.com). Se cobran como fin de semana. Actualizar cada año; los trasladables de 2027 pueden cambiar por decreto.",
+  "_nota": "Respaldo por si la API no responde: el servidor baja solo los feriados y puentes de api.argentinadatos.com todos los días (lib/feriados.js) y el dueño puede sumar o sacar días en el panel (Mi alojamiento). 2027: trasladables ya movidos al lunes por Ley 27.399; puentes turísticos todavía sin decreto (2026-12-04).",
   "feriados": {
     "2026-01-01": "Año nuevo",
     "2026-02-16": "Carnaval",
@@ -29,11 +29,11 @@
     "2027-04-02": "Día de Malvinas",
     "2027-05-01": "Día del Trabajador",
     "2027-05-25": "Revolución de Mayo",
-    "2027-06-17": "Paso a la Inmortalidad de Güemes",
     "2027-06-20": "Día de la Bandera",
+    "2027-06-21": "Paso a la Inmortalidad de Güemes",
     "2027-07-09": "Día de la Independencia",
-    "2027-08-17": "Paso a la Inmortalidad de San Martín",
-    "2027-10-12": "Día de la Diversidad Cultural",
+    "2027-08-16": "Paso a la Inmortalidad de San Martín",
+    "2027-10-11": "Día de la Diversidad Cultural",
     "2027-11-20": "Día de la Soberanía Nacional",
     "2027-12-08": "Inmaculada Concepción",
     "2027-12-25": "Navidad"

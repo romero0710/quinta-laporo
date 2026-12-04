@@ -23,4 +23,20 @@ module.exports = {
   temporadaHasta: process.env.TEMPORADA_HASTA || "2027-03-31",
   // Descuento por estadía larga: [días mínimos, monto]. Desde el último tramo, `extra.monto` más cada `extra.cada` días.
   descuentos: { tramos: [[3, 50000], [7, 100000], [10, 150000], [15, 200000]], extra: { cada: 5, monto: 50000 } },
+  // Lo que sabe el bot de la casa. Son los valores de fábrica: el dueño los cambia en el panel ("Mi alojamiento")
+  // y ahí quedan guardados en data/alojamiento.json. Un renglón por dato.
+  casa: {
+    incluye: [
+      "4 habitaciones con ventilador de techo y 4 baños completos con ducha.",
+      "No hay aire acondicionado en ningún lado. Todas las habitaciones tienen ventilador de techo. Si preguntan por aire, decilo así de claro y no ofrezcas alternativas que no estén en esta lista.",
+      "Quincho con cocina industrial, microondas, heladera, freezer y parrilla. En el quincho también están la mesa de pool, el metegol y el ping pong. También hay una TV con Chromecast (sin cable). No hay sala de juegos aparte ni horno de barro habilitado: no los menciones.",
+      "Predio de 2000 m²: pileta de 11 × 5, cancha de fútbol, cancha de vóley, aro de básquet y una casita de madera para los chicos con hamacas y tobogán.",
+    ].join("\n"),
+    mascotas: "Pet friendly, las mascotas son bienvenidas.",
+    fumar: "No se fuma adentro de la casa.",
+    reglas: "Música a volumen moderado, los chicos siempre con un adulto en la pileta, la casa se deja igual de limpia que como se recibió.",
+    traer: "Hay que traer sábanas y toallas.",
+    reserva: "Seña del 50% por transferencia y el resto al ingresar. Se deja un depósito de $300.000 que se devuelve si todo queda bien.",
+  },
+  faq: [],
 };

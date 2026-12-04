@@ -68,12 +68,51 @@
     .chat-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     [hidden] { display: none !important; }
     .volver { display: none; }
+    /* Mi alojamiento */
+    .aloj { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 5rem; }
+    .aloj__card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; }
+    .aloj__card h2 { font-size: 1.15rem; color: var(--green-dark); margin: 0 0 0.3rem; }
+    .aloj__card > p.hint { text-align: left; margin: 0 0 0.8rem; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+    .campo { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; color: var(--ink); font-size: 0.92rem; }
+    .campo small { font-weight: 400; color: var(--muted); }
+    .campo--ancho { grid-column: 1 / -1; }
+    .aloj input, .aloj textarea, .aloj select, .dlg input, .dlg textarea { width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem; border: 2px solid #e3dcc9; border-radius: 12px; font: 1rem var(--font-body); background: #fff; }
+    .aloj textarea, .dlg textarea { resize: vertical; min-height: 3rem; }
+    .aloj input:focus, .aloj textarea:focus, .dlg input:focus, .dlg textarea:focus { outline: none; border-color: var(--green); }
+    .plata { position: relative; }
+    .plata::before { content: "$"; position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .plata input { padding-left: 1.6rem; }
+    .ejemplo { margin-top: 0.8rem; background: var(--cream); border-radius: 12px; padding: 0.6rem 0.8rem; font-size: 0.92rem; }
+    .faq { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.8rem 0; border-bottom: 1px solid #eee5d3; }
+    .faq .btn { align-self: flex-end; }
+    .faq__preg { font-weight: 700; }
+    .feriados { display: flex; flex-direction: column; max-height: 22rem; overflow-y: auto; margin-bottom: 0.8rem; }
+    .feriado { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid #eee5d3; }
+    .feriado__info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .feriado__info span { color: var(--muted); font-size: 0.88rem; }
+    .feriado--quitado .feriado__info { opacity: 0.5; text-decoration: line-through; }
+    .fila-add { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .fila-add input[type="date"] { flex: 0 1 11rem; }
+    .fila-add input[type="text"] { flex: 1 1 10rem; }
+    .guardar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 1rem; padding: 0.8rem; background: var(--cream-2); border-top: 1px solid #e3dcc9; }
+    .guardar .msg { margin: 0; min-height: 0; }
+    .guardar .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+    .dlg { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dlg__box { background: #fff; border-radius: var(--radius); padding: 1.2rem; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 0.6rem; }
+    .dlg__box h2 { font-size: 1.15rem; color: var(--green-dark); margin: 0; }
+    .dlg__acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
     @media (max-width: 760px) {
       .chats { grid-template-columns: 1fr; }
       .chats--abierta .chats__list { display: none; }
       .chats:not(.chats--abierta) .chats__detail { display: none; }
       .volver { display: inline-flex; }
       .burbuja { max-width: 90%; }
+      .admin { padding: 1rem 0.8rem 3rem; }
+      .tabs { gap: 0.35rem; }
+      .tab { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
+      .aloj__card { padding: 1rem; }
+      .feriados { max-height: none; }
     }
   </style>
 </head>
@@ -93,6 +132,7 @@
       <button type="button" class="tab" role="tab" data-tab="disponibilidad" aria-selected="true">📅 Disponibilidad</button>
       <button type="button" class="tab" role="tab" data-tab="conversaciones" aria-selected="false">💬 Conversaciones</button>
       <button type="button" class="tab" role="tab" data-tab="avisos" aria-selected="false">🔔 Avisos</button>
+      <button type="button" class="tab" role="tab" data-tab="alojamiento" aria-selected="false">🏡 Mi alojamiento</button>
       <a href="/api/admin/copia" class="btn btn--ghost btn--sm" download title="Baja todo (fechas, charlas y avisos) para guardarlo fuera del servidor">💾 Copia</a>
       <button type="button" id="logoutBtn" class="btn btn--ghost btn--sm">Salir</button>
     </nav>
@@ -150,9 +190,116 @@
       <div class="admin__head"><p>Lo que el bot te pidió que mires: reservas, visitas, consultas que no supo responder.</p></div>
       <div id="avisoList" class="avisos"><p class="vacio">Cargando…</p></div>
     </div>
+
+    <div id="tab-alojamiento" class="hidden">
+      <div class="admin__head"><p>Lo que sabe el bot de tu casa. Cambiá lo que quieras y tocá <strong>Guardar</strong>: el bot lo usa desde el próximo mensaje.</p></div>
+      <form id="alojForm" class="aloj" autocomplete="off" novalidate>
+        <section class="aloj__card">
+          <h2>💲 Precios por día</h2>
+          <p class="hint">Por la casa entera.</p>
+          <div class="campos">
+            <label class="campo" data-solo-semana-finde>Lunes a viernes
+              <span class="plata"><input type="text" inputmode="numeric" data-campo="precios.semana" data-tipo="plata" /></span></label>
+            <label class="campo" data-solo-semana-finde>Sábado y domingo
+              <span class="plata"><input type="text" inputmode="numeric" data-campo="precios.finde" data-tipo="plata" /></span></label>
+            <p class="hint campo--ancho" data-precio-mes hidden style="text-align:left;margin:0">Tus precios van por mes: para cambiarlos, escribinos.</p>
+            <label class="campo">Feriados y días puente
+              <span class="plata"><input type="text" inputmode="numeric" data-campo="precios.feriado" data-tipo="plata" placeholder="Igual que un día común" /></span>
+              <small>Vacío = se cobra como sábado y domingo (o como el precio del mes).</small></label>
+            <label class="campo">Adicional por persona extra, por día
+              <span class="plata"><input type="text" inputmode="numeric" data-campo="extraPorPersona" data-tipo="plata" /></span></label>
+          </div>
+          <p id="alojEjemplo" class="ejemplo"></p>
+        </section>
+
+        <section class="aloj__card">
+          <h2>👥 Capacidad</h2>
+          <p class="hint">Bebés incluidos en los máximos. Pasado lo incluido se cobra el adicional por persona.</p>
+          <div class="campos">
+            <label class="campo" data-solo-dia>Incluidas para pasar el día
+              <input type="number" inputmode="numeric" min="1" data-campo="incluidas.dia" data-tipo="entero" /></label>
+            <label class="campo">Máximo en total
+              <input type="number" inputmode="numeric" min="1" data-campo="maxDia" data-tipo="entero" /></label>
+            <label class="campo">Incluidas para dormir
+              <input type="number" inputmode="numeric" min="1" data-campo="incluidas.pernocte" data-tipo="entero" /></label>
+            <label class="campo">Máximo para dormir
+              <input type="number" inputmode="numeric" min="1" data-campo="maxPernocte" data-tipo="entero" /></label>
+          </div>
+        </section>
+
+        <section class="aloj__card">
+          <h2>🕙 Horarios</h2>
+          <div class="campos">
+            <label class="campo">Ingreso desde las (hora)
+              <input type="number" inputmode="numeric" min="0" max="23" data-campo="horario.entrada" data-tipo="entero" /></label>
+            <label class="campo">Salida hasta las (hora)
+              <input type="number" inputmode="numeric" min="0" max="24" data-campo="horario.salida" data-tipo="entero" /></label>
+          </div>
+        </section>
+
+        <section class="aloj__card">
+          <h2>📋 La casa y sus reglas</h2>
+          <p class="hint">Escribilo como se lo dirías a un huésped. Lo que no esté acá, el bot no lo afirma.</p>
+          <div class="campos">
+            <label class="campo campo--ancho">Qué tiene la casa <small>Un renglón por cosa.</small>
+              <textarea rows="5" maxlength="2000" data-campo="casa.incluye"></textarea></label>
+            <label class="campo">Mascotas
+              <textarea rows="2" maxlength="2000" data-campo="casa.mascotas" placeholder="Ej.: Sí, son bienvenidas"></textarea></label>
+            <label class="campo">Fumar
+              <textarea rows="2" maxlength="2000" data-campo="casa.fumar" placeholder="Ej.: No se fuma adentro"></textarea></label>
+            <label class="campo campo--ancho">Otras reglas
+              <textarea rows="3" maxlength="2000" data-campo="casa.reglas"></textarea></label>
+            <label class="campo">Qué tienen que traer
+              <textarea rows="2" maxlength="2000" data-campo="casa.traer"></textarea></label>
+            <label class="campo">Seña y depósito
+              <textarea rows="3" maxlength="2000" data-campo="casa.reserva"></textarea></label>
+          </div>
+        </section>
+
+        <section class="aloj__card">
+          <h2>❓ Preguntas frecuentes</h2>
+          <p class="hint">Lo que la gente pregunta seguido y cómo querés que conteste el bot.</p>
+          <div id="alojFaqList"></div>
+          <button type="button" id="alojFaqAdd" class="btn btn--ghost btn--sm" style="margin-top:0.8rem">+ Agregar pregunta</button>
+        </section>
+
+        <section class="aloj__card">
+          <h2>🎉 Feriados</h2>
+          <p class="hint" id="alojFerInfo"></p>
+          <div id="alojFeriados" class="feriados"></div>
+          <div class="fila-add">
+            <input type="date" id="alojFerFecha" aria-label="Fecha del feriado" />
+            <input type="text" id="alojFerNombre" maxlength="80" placeholder="Nombre (ej.: Puente turístico)" />
+            <button type="button" id="alojFerAdd" class="btn btn--ghost btn--sm">+ Agregar</button>
+          </div>
+          <button type="button" id="alojFerRefresh" class="btn btn--ghost btn--sm" style="margin-top:0.8rem">🔄 Buscar feriados nuevos ahora</button>
+        </section>
+
+        <div class="guardar">
+          <button type="button" id="alojSave" class="btn btn--primary" disabled>💾 Guardar cambios</button>
+          <div id="alojMsg" class="msg"></div>
+        </div>
+      </form>
+    </div>
   </section>
 
+  <!-- Guardar la respuesta de un aviso como pregunta frecuente -->
+  <div id="faqDialog" class="dlg" hidden>
+    <div class="dlg__box" role="dialog" aria-modal="true" aria-labelledby="faqDlgTitulo">
+      <h2 id="faqDlgTitulo">❓ Guardar en preguntas frecuentes</h2>
+      <p class="hint" style="text-align:left;margin:0">Así el bot la contesta solo la próxima vez.</p>
+      <label class="campo">Pregunta <textarea id="faqDlgPreg" rows="2" maxlength="300"></textarea></label>
+      <label class="campo">Tu respuesta <textarea id="faqDlgResp" rows="4" maxlength="1000"></textarea></label>
+      <div id="faqDlgMsg" class="msg"></div>
+      <div class="dlg__acciones">
+        <button type="button" id="faqDlgCancel" class="btn btn--ghost btn--sm">Cancelar</button>
+        <button type="button" id="faqDlgSave" class="btn btn--primary btn--sm">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <script src="admin-chats.js"></script>
+  <script src="admin-alojamiento.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
