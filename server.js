@@ -8,7 +8,9 @@ const path = require("path");
 const { calcularDisponibilidad } = require("./lib/precios");
 const bot = require("./bot");
 const { crearPanelRouter } = require("./bot/panel");
+const { crearAlojamientoRouter } = require("./bot/panel-alojamiento");
 const { iniciarCopias } = require("./lib/copias");
+const feriados = require("./lib/feriados");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -35,7 +37,7 @@ app.use((req, res, next) => {
 });
 
 // El panel muestra charlas de clientes: solo scripts propios, sin poder meterlo en un iframe y sin cache.
-app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-resumen.js"], (req, res, next) => {
+app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js"], (req, res, next) => {
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; " +
@@ -61,7 +63,7 @@ if (CLIENTE.id === "laporo") {
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
   else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/admin-resumen.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---
@@ -232,6 +234,8 @@ app.post("/api/logout", (req, res) => {
 
 // --- Panel de conversaciones del bot ---
 app.use(crearPanelRouter(checkAuth));
+// --- Mi alojamiento: precios, capacidad, reglas, preguntas frecuentes y feriados que edita el dueño ---
+app.use(crearAlojamientoRouter(checkAuth));
 
 app.post("/api/occupied", checkAuth, (req, res) => {
   const { occupied } = req.body || {};
@@ -245,6 +249,7 @@ app.post("/api/occupied", checkAuth, (req, res) => {
 app.listen(PORT, () => {
   console.log(`${CLIENTE.nombre} escuchando en http://localhost:${PORT}`);
   iniciarCopias();
+  feriados.iniciar(); // baja feriados y puentes de Argentina al arrancar y una vez por día
   console.log(bot.botActivo() ? "Bot de WhatsApp: activo" : "Bot de WhatsApp: inactivo (faltan variables de entorno o BOT_ACTIVO=no)");
   if (require("./bot/whatsapp").configurado()) require("./bot/whatsapp").diagnostico();
   console.log(bot.metaActivo() ? "Bot de Instagram/Messenger: activo" : "Bot de Instagram/Messenger: inactivo (falta META_PAGE_TOKEN)");

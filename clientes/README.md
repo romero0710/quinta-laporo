@@ -29,6 +29,12 @@ Cada copia solo atiende sus propias cuentas (las averigua con su `META_PAGE_TOKE
 Guía paso a paso del primer cliente (Quinta Mon Ami), con tokens, Easypanel y suscripción de webhooks:
 la carpeta compartida del proyecto, `agencia/clientes/monami-activacion.md`.
 
+## Lo que edita el dueño ("Mi alojamiento")
+Precios, capacidad, horarios, reglas, preguntas frecuentes y feriados se editan desde el panel y se guardan en
+`data/alojamiento.json` de cada copia: pisan lo de `config.js`. En `config.js` van los valores de fábrica, y los textos
+de la casa en `casa: { incluye, mascotas, fumar, reglas, traer, reserva }`. Si `prompt.js` exporta una función, recibe
+esos datos y los usa directo (como La Poro); si exporta un texto fijo, el bot agrega al final lo que el dueño cambió.
+
 ## Avisos por mail (opcional)
 Si el dueño no usa WhatsApp (o como respaldo), el bot le manda cada aviso por mail. Variables de la app del cliente:
 `AVISOS_EMAIL` (destinatario/s, separados por coma), `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASS`, `AVISOS_DE` (remitente).

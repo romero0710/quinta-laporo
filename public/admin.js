@@ -108,20 +108,30 @@
   const tabs = document.querySelectorAll("[data-tab]");
   function mostrarTab(nombre) {
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === nombre)));
-    for (const t of ["disponibilidad", "conversaciones", "avisos", "resumen"]) {
+    for (const t of ["disponibilidad", "conversaciones", "avisos", "resumen", "alojamiento"]) {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== nombre);
     }
     window.QLPChats.refrescar(nombre);
     if (nombre === "resumen") window.QLPResumen.cargar();
+    if (nombre === "alojamiento") window.QLPAlojamiento.cargar();
   }
   tabs.forEach((t) => t.addEventListener("click", () => mostrarTab(t.dataset.tab)));
 
   function salir() {
     window.QLPChats.detener();
+    window.QLPAlojamiento.olvidarCambios();
     panelSec.classList.add("hidden");
     loginSec.classList.remove("hidden");
     passInput.value = "";
   }
+
+  window.QLPAlojamiento.iniciar({
+    onUnauthorized: () => {
+      salir();
+      loginMsg.textContent = "Sesión vencida, volvé a entrar.";
+      loginMsg.className = "msg msg--error";
+    },
+  });
 
   window.QLPChats.iniciar({
     mostrarTab,

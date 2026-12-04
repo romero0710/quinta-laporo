@@ -3,3 +3,5 @@ node_modules/
 *.log
 data/bot/
 data/copias/
+data/alojamiento.json
+data/feriados-auto.json

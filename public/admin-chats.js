@@ -250,6 +250,13 @@
       acciones.append(ver);
       card.append(acciones);
     }
+    // Una consulta que el bot no supo responder: la respuesta del dueño puede quedar como pregunta frecuente.
+    if (a.motivo === "consulta" && window.QLPAlojamiento) {
+      const faq = el("button", "btn btn--ghost btn--sm", "❓ Guardar respuesta para el bot");
+      faq.type = "button";
+      faq.addEventListener("click", () => window.QLPAlojamiento.abrirFaq(a.resumen));
+      (card.querySelector(".aviso__acciones") || card).append(faq);
+    }
     return card;
   }
 
