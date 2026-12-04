@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 });
 
 // El panel muestra charlas de clientes: solo scripts propios, sin poder meterlo en un iframe y sin cache.
-app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js"], (req, res, next) => {
+app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js"], (req, res, next) => {
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; " +
@@ -63,7 +63,7 @@ if (CLIENTE.id === "laporo") {
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
   else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---

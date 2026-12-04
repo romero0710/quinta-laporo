@@ -80,6 +80,34 @@ async function notificarLauti(aviso) {
   }
 }
 
+// El "referral" que manda Meta cuando la charla empieza desde un anuncio (o una publicación) → origen guardado en la charla.
+// WhatsApp (anuncios "clic a WhatsApp"): { source_type: "ad"|"post", source_id, headline, body, source_url }.
+// Messenger e Instagram: { source: "ADS", ad_id, ads_context_data: { ad_title } } en el mensaje o en un evento aparte.
+const recortar = (t, n) => (t ? String(t).replace(/\s+/g, " ").trim().slice(0, n) : null);
+function origenDe(ref, canal) {
+  if (!ref || typeof ref !== "object") return null;
+  const ts = new Date().toISOString();
+  if (canal === "whatsapp") {
+    if (!ref.source_id && !ref.headline) return null;
+    return {
+      tipo: ref.source_type === "post" ? "publicacion" : "anuncio",
+      id: recortar(ref.source_id, 40),
+      titulo: recortar(ref.headline || ref.body, 120),
+      url: /^https:\/\//.test(ref.source_url || "") ? recortar(ref.source_url, 300) : null,
+      ts,
+    };
+  }
+  const esAnuncio = ref.ad_id || String(ref.source || "").toUpperCase() === "ADS";
+  if (!esAnuncio) return null;
+  return {
+    tipo: "anuncio",
+    id: recortar(ref.ad_id, 40),
+    titulo: recortar(ref.ads_context_data?.ad_title || ref.ref, 120),
+    url: null,
+    ts,
+  };
+}
+
 function textoDeMensaje(msg) {
   if (msg.type === "text") return msg.text?.body || "";
   if (msg.type === "button") return msg.button?.text || "";
@@ -355,6 +383,7 @@ function crearRouter({ leerOcupadas }) {
         const nombres = Object.fromEntries((value.contacts || []).map((c) => [c.wa_id, c.profile?.name]));
         for (const msg of value.messages) {
           if (!msg.id || yaVisto(msg.id)) continue;
+          if (msg.referral) agente.guardarOrigen(msg.from, origenDe(msg.referral, "whatsapp"));
           if (msg.type === "sticker" || msg.type === "reaction") continue; // un 👍 o un sticker suelto no pide respuesta
           const texto = textoDeMensaje(msg);
           if (texto === null) {
@@ -390,6 +419,11 @@ function crearRouter({ leerOcupadas }) {
     }
 
     for (const ev of eventos) {
+      // Vino de un anuncio: Meta lo manda en el mensaje, en el botón "Empezar" o como evento aparte (messaging_referrals).
+      const ref = ev.referral || ev.message?.referral || ev.postback?.referral;
+      if (ref && !ev.message?.is_echo && ev.sender?.id && ev.sender.id !== ev.cuenta) {
+        agente.guardarOrigen(prefijo + ev.sender.id, origenDe(ref, canal));
+      }
       const msg = ev.message;
       if (!msg || !msg.mid || yaVisto(msg.mid)) continue;
       if (msg.is_echo) {

@@ -1,5 +1,6 @@
 // Cerebro del bot: arma la conversación, llama a Claude y ejecuta sus herramientas.
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 const Anthropic = require("@anthropic-ai/sdk");
 const armarPrompt = require("./prompt"); // se arma en cada mensaje con lo que el dueño cargó en el panel
@@ -46,14 +47,26 @@ function guardarConversacion(conv) {
 
 // Suma turnos a una conversación leyéndola de nuevo del disco, para no pisar lo que se guardó
 // mientras el bot pensaba (mensajes que llegaron con el bot pausado, respuestas de Lauti).
-// `cambios` puede traer nombre o limite actualizados.
+// `cambios` puede traer nombre, limite o la última cotización actualizados.
 function agregarTurnos(waId, turnos, cambios = {}) {
   const conv = leerConversacion(waId);
   if (cambios.nombre) conv.nombre = cambios.nombre;
   if (cambios.limite) conv.limite = cambios.limite;
+  if (cambios.cotizacion) conv.cotizacion = cambios.cotizacion;
   conv.turnos.push(...turnos);
   guardarConversacion(conv);
   return conv;
+}
+
+// De qué anuncio (o publicación) vino la persona, según el "referral" que manda Meta. Se guarda el primero:
+// es el que trajo la charla. Si vuelve meses después por otro anuncio, se cuenta el nuevo.
+function guardarOrigen(waId, origen) {
+  if (!origen) return;
+  const conv = leerConversacion(waId);
+  const viejo = conv.origen && Date.now() - Date.parse(conv.origen.ts || 0) > 60 * 86400000;
+  if (conv.origen && !viejo) return;
+  conv.origen = origen;
+  guardarConversacion(conv);
 }
 
 // La última respuesta del bot quedó sin mandar (Lauti tomó la charla mientras pensaba).
@@ -82,7 +95,7 @@ function listarConversaciones() {
         return null;
       }
     })
-    .filter((c) => c && c.waId)
+    .filter((c) => c && c.waId && c.turnos?.length)
     .map((c) => {
       const ultimo = c.turnos.at(-1) || {};
       return {
@@ -90,6 +103,7 @@ function listarConversaciones() {
         nombre: c.nombre || null,
         ultimo: { de: ultimo.de || ultimo.role || null, texto: (ultimo.text || "").slice(0, 120), ts: ultimo.ts || null },
         silenciado: c.limite?.dia === diaArgentina() ? c.limite.silenciado || null : null,
+        origen: c.origen || null,
       };
     })
     .sort((a, b) => String(b.ultimo.ts || "").localeCompare(String(a.ultimo.ts || "")));
@@ -104,19 +118,48 @@ function quitarSilencio(waId) {
   }
 }
 
+// Cada aviso tiene un id para poder marcarle el estado. Los viejos (sin id) lo sacan de sus datos, siempre igual.
+function idAviso(a) {
+  return a.id || crypto.createHash("sha1").update(`${a.fecha}|${a.waId}|${a.motivo}`).digest("hex").slice(0, 12);
+}
+
 function leerAvisos() {
   try {
-    return JSON.parse(fs.readFileSync(AVISOS_FILE, "utf8"));
+    return JSON.parse(fs.readFileSync(AVISOS_FILE, "utf8")).map((a) => ({ ...a, id: idAviso(a) }));
   } catch (e) {
     return []; // primera vez
   }
 }
 
+function guardarAvisos(lista) {
+  fs.mkdirSync(path.dirname(AVISOS_FILE), { recursive: true });
+  fs.writeFileSync(AVISOS_FILE, JSON.stringify(lista.slice(-500), null, 2));
+}
+
+// Estado de una reserva que marca el dueño en el panel: pendiente, confirmada o caida (no se concretó).
+const ESTADOS = ["pendiente", "confirmada", "caida"];
+function marcarEstadoAviso(id, estado, monto) {
+  if (!ESTADOS.includes(estado)) return null;
+  const lista = leerAvisos();
+  const aviso = lista.find((a) => a.id === id);
+  if (!aviso || aviso.motivo !== "reservar") return null;
+  aviso.estado = estado;
+  aviso.estado_ts = new Date().toISOString();
+  if (Number.isFinite(monto) && monto >= 0) aviso.monto = Math.round(monto);
+  guardarAvisos(lista);
+  return aviso;
+}
+
+// Monto cotizado de un aviso viejo que no lo guardó: el mayor "$123.456" del resumen.
+function montoDelResumen(resumen) {
+  const montos = [...String(resumen || "").matchAll(/\$\s?(\d{1,3}(?:\.\d{3})+|\d{4,})/g)].map((m) => Number(m[1].replace(/\./g, "")));
+  return montos.length ? Math.max(...montos) : null;
+}
+
 function registrarAviso(aviso) {
   const lista = leerAvisos();
   lista.push(aviso);
-  fs.mkdirSync(path.dirname(AVISOS_FILE), { recursive: true });
-  fs.writeFileSync(AVISOS_FILE, JSON.stringify(lista.slice(-500), null, 2));
+  guardarAvisos(lista);
 }
 
 // --- Herramientas que puede usar Claude ---
@@ -181,15 +224,25 @@ function diaArgentina() {
 }
 
 async function avisar(ctx, motivo, resumen) {
+  const fecha = new Date().toISOString();
+  const conv = ctx.conv || leerConversacion(ctx.waId);
   const aviso = {
-    fecha: new Date().toISOString(),
+    id: crypto.randomBytes(6).toString("hex"),
+    fecha,
     waId: ctx.waId,
     canal: ctx.canal || "WhatsApp",
     contacto: ctx.contacto || "",
-    nombre: ctx.nombre || ctx.conv?.nombre || null,
+    nombre: ctx.nombre || conv.nombre || null,
     motivo,
     resumen,
   };
+  if (motivo === "reservar") {
+    aviso.estado = "pendiente";
+    // Lo último que cotizó el bot en esta charla; si no cotizó, lo que diga el resumen.
+    const monto = conv.cotizacion?.total ?? montoDelResumen(resumen);
+    if (monto) aviso.monto = monto;
+  }
+  if (conv.origen) aviso.origen = conv.origen;
   registrarAviso(aviso);
   await ctx.notificarLauti(aviso);
 }
@@ -229,7 +282,7 @@ function fechaHoyArgentina() {
 async function ejecutarHerramienta(bloque, ctx) {
   const input = bloque.input || {};
   if (bloque.name === "consultar_disponibilidad") {
-    return calcularDisponibilidad({
+    const r = calcularDisponibilidad({
       desde: input.desde,
       hasta: input.hasta || undefined,
       personas: input.personas ?? undefined,
@@ -238,6 +291,11 @@ async function ejecutarHerramienta(bloque, ctx) {
       pernocte: Boolean(input.pernocte),
       ocupadas: ctx.leerOcupadas(),
     });
+    // La última cotización queda en la charla: el aviso de reserva la usa como "plata cotizada".
+    if (r?.ok && typeof r.total === "number" && ctx.conv) {
+      ctx.conv.cotizacion = { total: r.total, desde: input.desde, hasta: input.hasta || input.desde, personas: input.personas, ts: new Date().toISOString() };
+    }
+    return r;
   }
   if (bloque.name === "avisar_a_lauti") {
     // Una vez llegó un aviso que decía solo "placeholder": sin un resumen de verdad no se manda.
@@ -377,8 +435,11 @@ async function responder(textosNuevos, ctx) {
   agregarTurnos(ctx.waId, [
     { role: "user", text: textoUsuario, ts: new Date().toISOString() },
     { role: "assistant", text: respuestaFinal, acciones: acciones.length ? acciones : undefined, ts: new Date().toISOString() },
-  ], { nombre: conv.nombre, limite: conv.limite });
+  ], { nombre: conv.nombre, limite: conv.limite, cotizacion: conv.cotizacion });
   return respuestaFinal;
 }
 
-module.exports = { responder, avisar, leerConversacion, agregarTurnos, marcarUltimaNoEnviada, listarConversaciones, quitarSilencio, leerAvisos };
+module.exports = {
+  responder, avisar, leerConversacion, agregarTurnos, marcarUltimaNoEnviada, listarConversaciones, quitarSilencio,
+  leerAvisos, marcarEstadoAviso, guardarOrigen, montoDelResumen, ESTADOS, CONV_DIR,
+};
