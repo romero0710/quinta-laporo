@@ -32,4 +32,21 @@ module.exports = {
   // Diciembre 2026 está completo y desde abril todavía no hay precios: se alquila de enero a marzo de 2027.
   temporadaHasta: process.env.TEMPORADA_HASTA || "2027-03-31",
   descuentos: { tramos: [] },
+  // Textos de "Mi alojamiento" en el panel (Dario los puede editar). Son los mismos datos que ya tiene el prompt.
+  casa: {
+    incluye: [
+      "Casa entera para hasta 12 personas, en un lote de 1.500 m² con parque.",
+      "4 habitaciones, cada una con 1 cama matrimonial y 1 cama individual, ventilador de techo y estantes para la ropa. No hay aire acondicionado.",
+      "2 baños completos (inodoro, bidet, ducha y lavamanos).",
+      "Cocina comedor integrada y equipada: cocina industrial, heladera con freezer y freezer de pozo.",
+      "Pileta de 9,50 × 3,50 con playa húmeda, de 1,20 a 1,90 m (no climatizada). Deck exterior con sillones, mesa y bancos. Parrilla.",
+      "Wifi, TV LED de 40\" y cochera para 2 o 3 autos.",
+    ].join("\n"),
+    mascotas: "Pet friendly: las mascotas son bienvenidas, siempre que no manchen las paredes ni dejen residuos dentro de la casa.",
+    fumar: "No se puede fumar adentro de la casa.",
+    reglas: "No se alquila para eventos, fiestas ni cumpleaños. La casa se devuelve en las mismas condiciones en que se recibió. No hay reglas de ruido ni horarios internos.",
+    traer: "Ropa de cama (sábanas, almohadas, frazadas), toallas y toallones, comida, bebida y artículos de higiene personal.",
+    reserva: "Seña del 50% para bloquear la fecha y el otro 50% al llegar. Depósito de $300.000 en el check-in, en efectivo o por transferencia; se devuelve entero si a las 48 h la casa está en las mismas condiciones en que se recibió.",
+  },
+  faq: [],
 };
