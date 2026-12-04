@@ -118,6 +118,7 @@ Después abrir http://localhost:8791
 - Cambiar ADMIN_PASSWORD cuando quiera (editar env en Easypanel + redeploy).
 
 ## Log
+- 2026-12-04: Medir reservas. Avisos de "reservar" con estado (Pendiente / Confirmada / No se concretó) que marca el dueño, monto cotizado (la última cotización del bot en esa charla) y contador de pendientes en la pestaña. Cada charla guarda de qué anuncio vino (el "referral" de Meta: anuncios clic a WhatsApp, Messenger e Instagram). Pestaña nueva "Resumen del mes" (bot/resumen.js): charlas por canal, fuera de horario (22 a 8), curiosos, calificados, intervino el dueño, plata cotizada y confirmada, y por anuncio; compara con el mes anterior y baja CSV. El mail de aviso trae link directo a la charla (admin.html#chat=…), monto y anuncio.
 - 2026-11-23: cotiza pernocte con gente que viene solo de día (personas = total, duermen = los que duermen; extra por lo que pase de 20 presentes o 15 durmiendo, hasta 30 en total). Antes daba error "máximo 20 para dormir".
 - 2026-11-13: el bot sabe que no hay aire acondicionado, solo ventilador de techo en todas las habitaciones.
 - 2026-11-12: En la primera respuesta de cada charla el bot se presenta como asistente virtual con IA (nota de sistema cuando todavía no hay respuestas del bot).

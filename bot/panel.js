@@ -6,9 +6,13 @@
 //   POST /api/admin/conversaciones/:id/pausar    { horas } → el bot no contesta en esa charla
 //   POST /api/admin/conversaciones/:id/reanudar  → el bot vuelve a contestar
 //   GET  /api/admin/avisos                       → últimos avisos del bot para Lauti
+//   POST /api/admin/avisos/:id/estado { estado, monto? } → reserva pendiente / confirmada / caida (no se concretó)
+//   GET  /api/admin/resumen?mes=AAAA-MM          → números del mes (y del anterior para comparar)
+//   GET  /api/admin/resumen.csv?mes=AAAA-MM      → lo mismo para Excel / Google Sheets
 //   GET  /api/admin/copia                        → descarga una copia de seguridad de todo data/
 const express = require("express");
 const agente = require("./agente");
+const resumen = require("./resumen");
 const bot = require("./index");
 const { armarCopia, diaArgentina } = require("../lib/copias");
 
@@ -59,7 +63,7 @@ function crearPanelRouter(requiereSesion) {
       acciones: t.acciones || [],
     }));
     const silenciado = listarSilencio(conv);
-    res.json({ ok: true, id: conv.waId, nombre: conv.nombre || null, silenciado, ...estado(conv.waId), turnos });
+    res.json({ ok: true, id: conv.waId, nombre: conv.nombre || null, silenciado, origen: conv.origen || null, ...estado(conv.waId), turnos });
   });
 
   router.post("/api/admin/conversaciones/:id/responder", async (req, res) => {
@@ -98,7 +102,28 @@ function crearPanelRouter(requiereSesion) {
   });
 
   router.get("/api/admin/avisos", (req, res) => {
-    res.json({ ok: true, avisos: agente.leerAvisos().slice(-50).reverse() });
+    res.json({ ok: true, avisos: agente.leerAvisos().slice(-100).reverse() });
+  });
+
+  router.post("/api/admin/avisos/:id/estado", (req, res) => {
+    if (!/^[a-f0-9]{12}$/.test(req.params.id)) return res.status(400).json({ ok: false, error: "Aviso inválido" });
+    const monto = req.body?.monto === undefined || req.body?.monto === null || req.body?.monto === "" ? undefined : Number(req.body.monto);
+    if (monto !== undefined && (!Number.isFinite(monto) || monto < 0 || monto > 1e9)) {
+      return res.status(400).json({ ok: false, error: "El monto tiene que ser un número" });
+    }
+    const aviso = agente.marcarEstadoAviso(req.params.id, req.body?.estado, monto);
+    if (!aviso) return res.status(404).json({ ok: false, error: "No se encontró esa reserva" });
+    res.json({ ok: true, aviso });
+  });
+
+  router.get("/api/admin/resumen", (req, res) => {
+    res.json(resumen.resumen(String(req.query.mes || "")));
+  });
+
+  router.get("/api/admin/resumen.csv", (req, res) => {
+    const mes = resumen.MES_RE.test(String(req.query.mes || "")) ? String(req.query.mes) : resumen.mesActual();
+    res.set("Content-Disposition", `attachment; filename="resumen-${mes}.csv"`);
+    res.type("text/csv; charset=utf-8").send(resumen.csv(mes));
   });
 
   router.get("/api/admin/copia", (req, res) => {

@@ -6,6 +6,7 @@ module.exports = {
   nombre: "Quinta La Poro",
   // Quién atiende cuando el bot pasa la charla (se nombra en los mensajes a los clientes).
   dueno: "Lauti",
+  web: process.env.WEB_URL || "https://quintalaporo.larom.cloud", // para el link al panel en los avisos por mail
   precios: { semana: 350000, finde: 400000 }, // viernes = semana; feriados y puentes = finde
   extraPorPersona: 25000,
   incluidas: { dia: 20, pernocte: 15 },
