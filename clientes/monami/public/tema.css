@@ -1,5 +1,5 @@
 /* Paleta propia de Quinta Mon Ami: todo en verdes (La Poro usa terracota).
-   La usan la web (index.html) y el panel (/admin.html la carga sola si existe). */
+   La usa la web (index.html). El panel tiene el diseño Fogón, igual para todos los clientes. */
 :root {
   --green: #2f6b4f;
   --green-dark: #1f4a37;
@@ -11,9 +11,3 @@
 }
 .hero { background-color: #1f4a37; }
 
-/* Panel */
-.login input { border-color: #dbe6d6; }
-.chat-item { border-bottom-color: #e4ece0; }
-.tag--pausa { background: #dcebe0; }
-.burbuja--bot { background: #e6f2ea; }
-.burbuja--lauti, .burbuja--auto { background: #c8e2cf; }
