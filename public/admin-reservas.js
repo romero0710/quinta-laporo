@@ -24,6 +24,7 @@
   let filtro = "activas";
   let abierta = null; // id de la reserva en la ficha
   let seguroCancelar = false;
+  let seguroEliminar = false;
   let onUnauthorized = () => {};
   let alCambiar = () => {};
   let abrirChat = () => {};
@@ -200,18 +201,23 @@
       const data = await post(`/api/admin/reservas/${id}/avanzar`);
       guardarEnLista(data.reserva);
       const n = data.reserva;
-      toast({
-        sena: `${n.nombre} queda esperando la seña de ${plata(n.sena)} hasta el ${fd(n.senaVence)}. Pasale los datos para transferir.`,
-        confirmada: `Reserva confirmada. ${rango(n)} quedó bloqueado en el calendario, la web y el asistente.`,
-        en_curso: "Llegada registrada, con el saldo y el depósito cobrados. Si no fue así, corregilo en la ficha.",
-        terminada: n.deposito && n.depositoEstado === "recibido" ? `Salida registrada. Acordate de devolver el depósito de ${plata(n.deposito)}.` : "Salida registrada.",
-        cerrada: "Reserva cerrada.",
-      }[n.estado] || "Listo.");
+      toast(mensajeEtapa(n));
       if (abierta === id) pintarFicha();
     } catch (e) {
       toast(e.message, true);
       if (r && abierta === id) pintarFicha();
     }
+  }
+
+  function mensajeEtapa(n) {
+    return ({
+        sena: `${n.nombre} queda esperando la seña de ${plata(n.sena)} hasta el ${fd(n.senaVence)}. Pasale los datos para transferir.`,
+        confirmada: `Reserva confirmada. ${rango(n)} quedó bloqueado en el calendario, la web y el asistente.`,
+        en_curso: "Llegada registrada, con el saldo y el depósito cobrados. Si no fue así, corregilo en la ficha.",
+        terminada: n.deposito && n.depositoEstado === "recibido" ? `Salida registrada. Acordate de devolver el depósito de ${plata(n.deposito)}.` : "Salida registrada.",
+        cerrada: "Reserva cerrada.",
+        pide: "La reserva volvió a \"Pidió reservar\".",
+      }[n.estado] || "Listo.");
   }
 
   // ---------- Ficha ----------
@@ -342,17 +348,23 @@
     cuerpo.append(grilla);
 
     const pie = el("div", "ficha__pie");
+    const izq = el("div", "izq");
     if (r.estado === "cancelada") {
-      pie.append(boton("Reactivar reserva", "btn btn--sm izq", () => cancelar(r.id, true)));
+      izq.append(boton("Reactivar reserva", "btn btn--sm", () => cancelar(r.id, true)));
     } else if (r.estado !== "cerrada") {
-      pie.append(boton(seguroCancelar ? "Sí, cancelar la reserva" : "Cancelar reserva", "btn btn--sm izq " + (seguroCancelar ? "btn--peligro" : "btn--texto"), () => {
-        if (!seguroCancelar) { seguroCancelar = true; pintarFicha(); return; }
+      izq.append(boton(seguroCancelar ? "Sí, cancelar la reserva" : "Cancelar reserva", "btn btn--sm " + (seguroCancelar ? "btn--peligro" : "btn--texto"), () => {
+        if (!seguroCancelar) { seguroCancelar = true; seguroEliminar = false; pintarFicha(); return; }
         cancelar(r.id, false);
       }));
-    } else pie.append(el("span", "izq"));
+    }
+    izq.append(boton(seguroEliminar ? "Sí, eliminar para siempre" : "Eliminar", "btn btn--sm " + (seguroEliminar ? "btn--peligro" : "btn--texto"), () => {
+      if (!seguroEliminar) { seguroEliminar = true; seguroCancelar = false; pintarFicha(); return; }
+      eliminar(r.id);
+    }));
+    pie.append(izq);
     pie.append(boton("Guardar", "btn", () => guardar(r.id)));
     const paso = siguientePaso(r);
-    if (paso) pie.append(boton(paso, claseBoton(r).replace(" btn--sm", ""), async () => { if (await guardar(r.id, true)) avanzar(r.id); }));
+    if (paso) pie.append(boton(paso, claseBoton(r).replace(" btn--sm", ""), async () => { if ((await guardar(r.id, true)) === true) avanzar(r.id); }));
 
     fichaEl.replaceChildren(cuerpo, pie);
     fichaEl.querySelectorAll("#fTotal, #fSena").forEach((i) => i.addEventListener("input", () => {
@@ -374,6 +386,12 @@
     try {
       const data = await post(`/api/admin/reservas/${id}`, { datos: leerFicha() });
       guardarEnLista(data.reserva);
+      // Si una casilla cambió la etapa (seña pagada, depósito devuelto), se avisa y no se avanza otra vez.
+      if (data.cambio) {
+        toast(data.cambio === "sena" ? "Seña desmarcada: la reserva vuelve a esperar la seña y libera las fechas." : mensajeEtapa(data.reserva));
+        pintarFicha();
+        return "cambio";
+      }
       if (!callado) { toast("Ficha guardada."); pintarFicha(); }
       return true;
     } catch (e) {
@@ -389,6 +407,20 @@
       guardarEnLista(data.reserva);
       toast(volver ? "Reserva reactivada." : "Reserva cancelada. Las fechas quedan libres.");
       pintarFicha();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function eliminar(id) {
+    try {
+      await post(`/api/admin/reservas/${id}/eliminar`);
+      seguroEliminar = false;
+      lista = lista.filter((x) => x.id !== id);
+      pintar();
+      alCambiar();
+      fichaEl.close();
+      toast("Reserva eliminada. Sus fechas quedaron libres.");
     } catch (e) {
       toast(e.message, true);
     }
@@ -442,6 +474,7 @@
   function abrir(id) {
     abierta = id;
     seguroCancelar = false;
+    seguroEliminar = false;
     pintarFicha();
     if (!fichaEl.open) fichaEl.showModal();
     fichaEl.scrollTop = 0;

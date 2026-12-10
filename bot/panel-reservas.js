@@ -4,6 +4,7 @@
 //   POST /api/admin/reservas/:id { datos }          → guarda la ficha
 //   POST /api/admin/reservas/:id/avanzar            → pasa a la etapa siguiente
 //   POST /api/admin/reservas/:id/cancelar { volver } → cancela, o deshace la cancelación
+//   POST /api/admin/reservas/:id/eliminar           → la borra para siempre (el aviso vuelve a pendiente)
 //   POST /api/admin/reservas/:id/comprobante        → sube una foto o PDF (cuerpo crudo, hasta 6 MB)
 //   GET  /api/admin/reservas/:id/comprobante/:archivo
 //   POST /api/admin/reservas/:id/comprobante/:archivo/borrar
@@ -75,6 +76,14 @@ function crearReservasRouter(requiereSesion, { leerManuales }) {
     if (conId(req, res)) responder(res, reservas.cancelar(req.params.id, Boolean(req.body?.volver)));
   });
 
+  router.post("/api/admin/reservas/:id/eliminar", (req, res) => {
+    if (!conId(req, res)) return;
+    const r = reservas.eliminar(req.params.id);
+    if (!r.ok) return res.status(400).json(r);
+    // El aviso queda como antes de pasarlo a Reservas.
+    if (r.reserva.avisoId && ID_RE.test(r.reserva.avisoId)) agente.marcarEstadoAviso(r.reserva.avisoId, "pendiente");
+    res.json({ ok: true });
+  });
   router.post("/api/admin/reservas/:id/comprobante",
     express.raw({ type: ["image/jpeg", "image/png", "image/webp", "application/pdf"], limit: "6mb" }),
     (req, res) => {
