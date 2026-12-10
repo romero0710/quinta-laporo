@@ -19,7 +19,7 @@
   const origenEl = $("chatOrigen");
 
   const QUIEN = { cliente: "Cliente", bot: "Asistente", lauti: "Vos", anuncio: "Saludo del anuncio", auto: "Asistente (pidió que escriba)" };
-  const PAUSA_HORAS = 24 * 30; // "Pausar bot" deja la charla en tus manos hasta que la reactives (máx. 30 días)
+  const RECIENTE_MS = 3 * 86400000; // avisos que no son reservas cuentan como pendientes 3 días (igual que en Hoy)
 
   const ESTADOS = [
     ["pendiente", "Pendiente"],
@@ -30,6 +30,8 @@
 
   let abierta = null; // id de la conversación abierta
   let filtroAvisos = "todos";
+  let filtroChats = "todas";
+  let ultimasConvs = [];
   let timer = null;
   let onUnauthorized = () => {};
 
@@ -74,15 +76,57 @@
     return c.nombre || (c.canal === "WhatsApp" ? "+" + c.id : `Cliente de ${c.canal}`);
   }
 
+  // Filtros de Conversaciones: pausadas, inquilinos (con una reserva confirmada) y con un aviso sin resolver.
+  const ES_INQUILINO = ["confirmada", "en_curso", "terminada"];
+  function esInquilino(c) {
+    const R = window.QLPReservas;
+    return Boolean(R && R.lista().some((r) => r.convId === c.id && ES_INQUILINO.includes(r.estado)));
+  }
+  function avisoPendiente(a) {
+    if (a.motivo === "reservar") {
+      if ((a.estado || "pendiente") !== "pendiente") return false;
+      const r = window.QLPReservas && window.QLPReservas.porAviso(a.id);
+      return !r || r.estado === "pide";
+    }
+    return Date.now() - new Date(a.fecha) < RECIENTE_MS;
+  }
+  function enAvisos(c) {
+    return ultimosAvisos.some((a) => a.waId === c.id && avisoPendiente(a));
+  }
+  const FILTROS_CHAT = {
+    todas: () => true,
+    pausadas: (c) => Boolean(c.pausado_hasta),
+    inquilinos: esInquilino,
+    avisos: enAvisos,
+  };
+
   async function cargarLista() {
     let data;
     try {
-      data = await api("/api/admin/conversaciones");
+      const [convs, avisos] = await Promise.all([api("/api/admin/conversaciones"), api("/api/admin/avisos").catch(() => null)]);
+      data = convs;
+      if (avisos) ultimosAvisos = avisos.avisos;
     } catch (e) {
       listEl.replaceChildren(el("p", "vacio", e.message));
       return;
     }
-    const items = data.conversaciones.map((c) => {
+    ultimasConvs = data.conversaciones;
+    pintarLista();
+  }
+
+  function pintarLista() {
+    document.querySelectorAll("[data-chat-filtro]").forEach((b) => {
+      const k = b.dataset.chatFiltro;
+      b.setAttribute("aria-pressed", String(k === filtroChats));
+      const n = k === "todas" ? 0 : ultimasConvs.filter(FILTROS_CHAT[k]).length;
+      b.querySelector("span").textContent = n ? ` ${n}` : "";
+    });
+    // Las pausadas van siempre arriba: son charlas que están en tus manos.
+    const visibles = ultimasConvs.filter(FILTROS_CHAT[filtroChats])
+      .map((c, i) => [c, i])
+      .sort(([a, i], [b, j]) => (Boolean(b.pausado_hasta) - Boolean(a.pausado_hasta)) || i - j)
+      .map(([c]) => c);
+    const items = visibles.map((c) => {
       const b = el("button", "chat-item");
       b.type = "button";
       if (c.id === abierta) b.setAttribute("aria-current", "true");
@@ -91,6 +135,8 @@
       const tags = el("div");
       tags.append(el("span", "tag", c.canal));
       if (c.pausado_hasta) tags.append(el("span", "tag tag--pausa", "Asistente pausado"));
+      if (esInquilino(c)) tags.append(el("span", "tag tag--inquilino", "Inquilino"));
+      if (enAvisos(c)) tags.append(el("span", "tag tag--aviso", "En avisos"));
       if (c.silenciado) tags.append(el("span", "tag tag--pausa", "Asistente callado hoy"));
       if (c.origen) tags.append(el("span", "tag tag--anuncio", c.origen.tipo === "publicacion" ? "Posteo" : "Anuncio"));
       const quien = QUIEN[c.ultimo.de === "user" ? "cliente" : c.ultimo.de === "assistant" ? "bot" : c.ultimo.de] || "";
@@ -98,7 +144,8 @@
       b.addEventListener("click", () => abrir(c.id));
       return b;
     });
-    listEl.replaceChildren(...(items.length ? items : [el("p", "vacio", "Todavía no hay conversaciones.")]));
+    const vacio = { todas: "Todavía no hay conversaciones.", pausadas: "No hay charlas con el asistente pausado.", inquilinos: "No hay charlas con inquilinos.", avisos: "No hay charlas con avisos sin resolver." }[filtroChats];
+    listEl.replaceChildren(...(items.length ? items : [el("p", "vacio", vacio)]));
   }
 
   function pintarEstado(c) {
@@ -172,14 +219,14 @@
     const texto = inputEl.value.trim();
     if (!texto) return;
     sendBtn.disabled = true;
-    if (await accion("responder", { texto }, "✅ Enviado. El bot queda pausado 12 h en esta charla.")) inputEl.value = "";
+    if (await accion("responder", { texto }, "✅ Enviado. El asistente queda pausado en esta charla hasta que lo reactives.")) inputEl.value = "";
     sendBtn.disabled = false;
   });
   inputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendBtn.click();
   });
-  pauseBtn.addEventListener("click", () => accion("pausar", { horas: PAUSA_HORAS }, "⏸ El bot no contesta en esta charla hasta que lo reactives."));
-  resumeBtn.addEventListener("click", () => accion("reanudar", null, "▶ El bot vuelve a contestar en esta charla."));
+  pauseBtn.addEventListener("click", () => accion("pausar", { siempre: true }, "⏸ El asistente no contesta en esta charla hasta que lo reactives."));
+  resumeBtn.addEventListener("click", () => accion("reanudar", null, "▶ El asistente vuelve a contestar en esta charla."));
   $("chatBack").addEventListener("click", () => {
     abierta = null;
     chatsEl.classList.remove("chats--abierta");
@@ -305,6 +352,11 @@
     pintarAvisos();
   }
 
+  document.querySelectorAll("[data-chat-filtro]").forEach((b) => b.addEventListener("click", () => {
+    filtroChats = b.dataset.chatFiltro;
+    pintarLista();
+  }));
+
   document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
     filtroAvisos = b.dataset.filtro;
     document.querySelectorAll("[data-filtro]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -339,6 +391,7 @@
     cargarAvisos,
     repintarAvisos() {
       if (ultimosAvisos.length) pintarAvisos();
+      if (ultimasConvs.length) pintarLista();
     },
     detener() {
       clearInterval(timer);

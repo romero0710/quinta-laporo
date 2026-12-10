@@ -14,7 +14,9 @@ const agente = require("./agente");
 const ESPERA_MS = Number(process.env.BOT_ESPERA_MS || 15000); // junta mensajes seguidos en una sola respuesta (la gente manda 2 o 3 mensajes cortos)
 const MAX_BURBUJAS = 3;
 const PAUSA_BURBUJA_MS = Number(process.env.BOT_PAUSA_BURBUJA_MS || 1200); // pausa entre burbujas, para que se lea natural
-const PAUSA_HUMANO_MS = Number(process.env.BOT_PAUSA_HORAS || 12) * 3600000;
+// Cuando el dueño escribe a mano, el asistente queda pausado en esa charla hasta que lo reactive desde el panel.
+const PAUSA_HUMANO_MS = Infinity;
+const HASTA_SIEMPRE = Date.UTC(9999, 11, 31);
 const vistos = new Set(); // ids ya procesados (Meta puede reenviar el mismo aviso)
 const enviadosPorBot = new Set(); // ids de mensajes que mandó el bot (para distinguirlos de los de Lauti)
 // conversación → hasta cuándo el bot no contesta porque escribió Lauti. Se guarda en disco para que un redeploy no la borre.
@@ -170,7 +172,8 @@ function guardarSinResponder(convId, p) {
 
 // Nunca acorta una pausa más larga (por ejemplo, si Lauti la dejó pausada hasta reactivarla).
 function pausar(convId, ms) {
-  pausados.set(convId, Math.max(pausados.get(convId) || 0, Date.now() + ms));
+  const hasta = ms === Infinity ? HASTA_SIEMPRE : Date.now() + ms;
+  pausados.set(convId, Math.max(pausados.get(convId) || 0, hasta));
   guardarPausas();
   guardarSinResponder(convId, pendientes.get(convId));
   pendientes.delete(convId);
@@ -428,7 +431,7 @@ function crearRouter({ leerOcupadas }) {
       if (!msg || !msg.mid || yaVisto(msg.mid)) continue;
       if (msg.is_echo) {
         // Mensaje enviado desde la cuenta de la quinta. Si no lo mandó el bot, lo escribió Lauti a mano:
-        // el bot se calla en esa charla por un rato para no pisarlo.
+        // el bot se calla en esa charla hasta que lo reactive, para no pisarlo.
         const deNuestraApp = process.env.META_APP_ID && String(msg.app_id || "") === process.env.META_APP_ID;
         if (!enviadosPorBot.has(msg.mid) && !deNuestraApp && msg.text !== PEDIR_TEXTO) {
           const convId = prefijo + ev.recipient?.id;
@@ -442,7 +445,7 @@ function crearRouter({ leerOcupadas }) {
           }
           pausar(convId, PAUSA_HUMANO_MS);
           if (msg.text) agente.agregarTurnos(convId, [{ role: "assistant", de: "lauti", text: msg.text, ts: new Date().toISOString() }]);
-          console.log(`[bot] Lauti respondió a mano en ${convId}: el bot se pausa en esa charla`);
+          console.log(`[bot] Lauti respondió a mano en ${convId}: el bot queda pausado en esa charla hasta que lo reactive`);
         }
         continue;
       }

@@ -86,6 +86,11 @@ function crearPanelRouter(requiereSesion) {
   router.post("/api/admin/conversaciones/:id/pausar", (req, res) => {
     const conv = conversacion(req, res);
     if (!conv) return;
+    // { siempre: true } pausa hasta que se reactive a mano; si no, { horas }.
+    if (req.body?.siempre === true) {
+      bot.pausar(conv.waId, Infinity);
+      return res.json({ ok: true, ...estado(conv.waId) });
+    }
     const horas = Number(req.body?.horas);
     if (!Number.isFinite(horas) || horas <= 0 || horas > MAX_HORAS_PAUSA) {
       return res.status(400).json({ ok: false, error: `horas tiene que ser entre 1 y ${MAX_HORAS_PAUSA}` });

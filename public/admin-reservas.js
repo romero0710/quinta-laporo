@@ -25,6 +25,9 @@
   let abierta = null; // id de la reserva en la ficha
   let seguroCancelar = false;
   let seguroEliminar = false;
+  // "Nueva reserva" abre una ficha en blanco que recién se guarda al tocar Guardar.
+  let borrador = null;
+  const NUEVA = "nueva";
   let onUnauthorized = () => {};
   let alCambiar = () => {};
   let abrirChat = () => {};
@@ -251,13 +254,14 @@
   }
 
   function pintarFicha() {
-    const r = lista.find((x) => x.id === abierta);
+    const r = abierta === NUEVA ? borrador : lista.find((x) => x.id === abierta);
     if (!r) { fichaEl.close(); return; }
+    const esNueva = r === borrador;
     const cuerpo = el("div", "ficha__cuerpo");
 
     const cab = el("div", "ficha__cab");
     const tit = el("div");
-    tit.append(el("h2", null, r.nombre), el("p", "hint", [rango(r), r.personas ? `${r.personas} personas` : "", r.canal ? `llegó por ${r.canal}` : ""].filter(Boolean).join(" · ")));
+    tit.append(el("h2", null, esNueva ? "Nueva reserva" : r.nombre), el("p", "hint", [rango(r), r.personas ? `${r.personas} personas` : "", r.canal ? `llegó por ${r.canal}` : ""].filter(Boolean).join(" · ")));
     cab.append(tit, boton("Cerrar", "btn btn--sm", () => fichaEl.close()));
     cuerpo.append(cab);
 
@@ -273,7 +277,7 @@
 
     const fsH = el("fieldset");
     fsH.append(el("legend", null, "Huésped y fechas"));
-    fsH.append(campo("Nombre", entrada("text", r.nombre, { id: "fNombre", maxlength: "80" })));
+    fsH.append(campo("Nombre", entrada("text", r.nombre, { id: "fNombre", maxlength: "80", placeholder: "Nombre del huésped" })));
     const par1 = el("div", "par");
     par1.append(campo("Teléfono", entrada("tel", r.telefono, { id: "fTel", maxlength: "40" })), campo("Llegó por", entrada("text", r.canal, { id: "fCanal", maxlength: "30", placeholder: "WhatsApp, Instagram…" })));
     const par2 = el("div", "par");
@@ -324,13 +328,17 @@
       item.append(link, boton("Borrar", "lnk", () => borrarComprobante(r.id, c.archivo)));
       comps.append(item);
     }
-    const subir = el("label", "btn btn--sm subir");
-    subir.append(document.createTextNode((r.comprobantes || []).length ? "Subir otro" : "Subir foto o PDF"));
-    const file = entrada("file", "", { accept: "image/jpeg,image/png,image/webp,application/pdf", id: "fArchivo" });
-    file.addEventListener("change", () => { if (file.files[0]) subirComprobante(r.id, file.files[0]); });
-    subir.append(file);
-    comps.append(subir);
-    fsC.append(el("p", "hint", "La captura de la transferencia que te mandó el huésped."), comps);
+    if (esNueva) {
+      fsC.append(el("p", "hint", "Guardá la ficha y después subí la captura de la transferencia."));
+    } else {
+      const subir = el("label", "btn btn--sm subir");
+      subir.append(document.createTextNode((r.comprobantes || []).length ? "Subir otro" : "Subir foto o PDF"));
+      const file = entrada("file", "", { accept: "image/jpeg,image/png,image/webp,application/pdf", id: "fArchivo" });
+      file.addEventListener("change", () => { if (file.files[0]) subirComprobante(r.id, file.files[0]); });
+      subir.append(file);
+      comps.append(subir);
+      fsC.append(el("p", "hint", "La captura de la transferencia que te mandó el huésped."), comps);
+    }
 
     const fsN = el("fieldset");
     fsN.append(el("legend", null, "Notas"));
@@ -349,7 +357,9 @@
 
     const pie = el("div", "ficha__pie");
     const izq = el("div", "izq");
-    if (r.estado === "cancelada") {
+    if (esNueva) {
+      // Nada que cancelar ni borrar: si se cierra sin guardar, no queda nada.
+    } else if (r.estado === "cancelada") {
       izq.append(boton("Reactivar reserva", "btn btn--sm", () => cancelar(r.id, true)));
     } else if (r.estado !== "cerrada") {
       izq.append(boton(seguroCancelar ? "Sí, cancelar la reserva" : "Cancelar reserva", "btn btn--sm " + (seguroCancelar ? "btn--peligro" : "btn--texto"), () => {
@@ -357,19 +367,28 @@
         cancelar(r.id, false);
       }));
     }
-    izq.append(boton(seguroEliminar ? "Sí, eliminar para siempre" : "Eliminar", "btn btn--sm " + (seguroEliminar ? "btn--peligro" : "btn--texto"), () => {
+    if (!esNueva) izq.append(boton(seguroEliminar ? "Sí, eliminar para siempre" : "Eliminar", "btn btn--sm " + (seguroEliminar ? "btn--peligro" : "btn--texto"), () => {
       if (!seguroEliminar) { seguroEliminar = true; seguroCancelar = false; pintarFicha(); return; }
       eliminar(r.id);
     }));
     pie.append(izq);
     pie.append(boton("Guardar", "btn", () => guardar(r.id)));
     const paso = siguientePaso(r);
-    if (paso) pie.append(boton(paso, claseBoton(r).replace(" btn--sm", ""), async () => { if ((await guardar(r.id, true)) === true) avanzar(r.id); }));
+    if (paso) pie.append(boton(paso, claseBoton(r).replace(" btn--sm", ""), async () => { if ((await guardar(r.id, true)) === true) avanzar(abierta); }));
 
     fichaEl.replaceChildren(cuerpo, pie);
-    fichaEl.querySelectorAll("#fTotal, #fSena").forEach((i) => i.addEventListener("input", () => {
+    // La seña se completa sola con el porcentaje del total, mientras no la cambies a mano.
+    const senaDe = (total) => Math.round((total * opciones.senaPorcentaje) / 100);
+    let senaAuto = !r.sena || r.sena === senaDe(r.total || 0);
+    const actualizarSaldo = () => {
       $("fSaldo").textContent = plata(Math.max(0, numero($("fTotal").value) - numero($("fSena").value)));
-    }));
+    };
+    $("fTotal").addEventListener("input", () => {
+      const t = numero($("fTotal").value);
+      if (senaAuto) $("fSena").value = t ? senaDe(t).toLocaleString("es-AR") : "";
+      actualizarSaldo();
+    });
+    $("fSena").addEventListener("input", () => { senaAuto = !$("fSena").value.trim(); actualizarSaldo(); });
   }
 
   function leerFicha() {
@@ -384,7 +403,16 @@
 
   async function guardar(id, callado) {
     try {
-      const data = await post(`/api/admin/reservas/${id}`, { datos: leerFicha() });
+      const datos = leerFicha();
+      if (id === NUEVA) {
+        if (!datos.nombre.trim()) { toast("Poné el nombre del huésped.", true); return false; }
+        const creada = await post("/api/admin/reservas", { datos });
+        borrador = null;
+        abierta = creada.reserva.id;
+        id = abierta;
+        guardarEnLista(creada.reserva);
+      }
+      const data = await post(`/api/admin/reservas/${id}`, { datos });
       guardarEnLista(data.reserva);
       // Si una casilla cambió la etapa (seña pagada, depósito devuelto), se avisa y no se avanza otra vez.
       if (data.cambio) {
@@ -480,7 +508,7 @@
     fichaEl.scrollTop = 0;
   }
   fichaEl.addEventListener("click", (e) => { if (e.target === fichaEl) fichaEl.close(); });
-  fichaEl.addEventListener("close", () => { abierta = null; });
+  fichaEl.addEventListener("close", () => { abierta = null; borrador = null; });
 
   async function nueva(datos, avisoId) {
     try {
@@ -494,7 +522,10 @@
     }
   }
 
-  $("resNueva").addEventListener("click", () => nueva({ nombre: "Nuevo huésped", canal: "Otro medio" }));
+  $("resNueva").addEventListener("click", () => {
+    borrador = { id: NUEVA, estado: "pide", nombre: "", canal: "", comprobantes: [], deposito: opciones.deposito || 0, depositoEstado: "no" };
+    abrir(NUEVA);
+  });
   document.querySelectorAll("[data-res-filtro]").forEach((b) => b.addEventListener("click", () => { filtro = b.dataset.resFiltro; pintar(); }));
 
   window.QLPReservas = {
