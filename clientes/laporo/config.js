@@ -14,6 +14,8 @@ module.exports = {
   maxDia: 30, // tope absoluto para pasar el día, bebés y extras incluidos (Lauti, 2026-11-01)
   maxDias: 62,
   horario: { entrada: 10, salida: 20 },
+  // Reservas del panel: seña del 50% (no se devuelve) y depósito de $300.000 en el check-in (Lauti, 2026-10-24).
+  reservas: { senaPorcentaje: 50, deposito: 300000, diasParaSena: 2 },
   // Fiestas: solo paquete completo. mes/día de inicio y cantidad de días; el año se toma de la fecha consultada.
   paquetes: [
     // Navidad: hasta 10 personas $2.800.000; de 11 en adelante $3.000.000 (Lauti, 2026-12-10).

@@ -10,17 +10,22 @@
   const loginMsg = document.getElementById("loginMsg");
   const calEl = document.getElementById("calendar");
   const saveBtn = document.getElementById("saveBtn");
-  const calFindes = document.getElementById("calFindes");
+  const calEstadias = document.getElementById("calEstadias");
   const saveMsg = document.getElementById("saveMsg");
   const counter = document.getElementById("counter");
 
-  let occupied = new Set();
+  // Calendario: los días que bloqueás a mano (uso propio, arreglos) y los de cada reserva.
+  // Las reservas confirmadas bloquean solas; al guardar se mandan solo los días a mano.
+  let manuales = new Set();
+  let guardados = new Set();
+  let porDia = new Map(); // día → { id, nombre, estado }
   const now = new Date();
   let viewYear = now.getFullYear();
   let viewMonth = now.getMonth();
 
   const ymd = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const todayStr = () => ymd(now.getFullYear(), now.getMonth(), now.getDate());
+  const corto = (nombre) => String(nombre || "").trim().split(/\s+/).pop();
 
   async function doLogin(pass) {
     const res = await fetch("/api/login", {
@@ -31,13 +36,23 @@
     return res.status;
   }
 
-  async function loadOccupied() {
+  async function cargarCalendario() {
     try {
-      const res = await fetch("/api/occupied", { cache: "no-store" });
+      const res = await fetch("/api/admin/calendario", { cache: "no-store" });
       const data = await res.json();
-      occupied = new Set(data.occupied || []);
-    } catch (e) { occupied = new Set(); }
+      if (!res.ok) throw new Error();
+      manuales = new Set(data.manuales || []);
+      guardados = new Set(manuales);
+      porDia = new Map();
+      // Primero las que esperan seña, así una confirmada en el mismo día la tapa.
+      for (const r of [...data.reservas].sort((a, b) => (a.estado === "sena" ? -1 : 0) - (b.estado === "sena" ? -1 : 0))) {
+        for (const d of r.dias) porDia.set(d, r);
+      }
+    } catch (e) { /* queda lo que había */ }
+    render();
   }
+
+  const hayCambios = () => manuales.size !== guardados.size || [...manuales].some((d) => !guardados.has(d));
 
   async function save() {
     saveMsg.textContent = "Guardando…";
@@ -46,23 +61,25 @@
       const res = await fetch("/api/occupied", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ occupied: [...occupied] }),
+        body: JSON.stringify({ occupied: [...manuales] }),
       });
       if (res.status === 429) { saveMsg.textContent = "Demasiados intentos. Probá de nuevo en 15 minutos."; saveMsg.className = "msg msg--error"; return; }
       if (res.status === 401) { saveMsg.textContent = "Sesión vencida, volvé a entrar."; saveMsg.className = "msg msg--error"; return; }
       if (!res.ok) throw new Error();
-      saveMsg.textContent = "✅ Guardado con éxito.";
+      guardados = new Set(manuales);
+      saveMsg.textContent = "Guardado. La web y el asistente ya lo usan.";
       saveMsg.className = "msg msg--ok";
-      setTimeout(() => { saveMsg.textContent = ""; }, 2500);
+      setTimeout(() => { saveMsg.textContent = ""; }, 3000);
+      render();
     } catch (e) {
-      saveMsg.textContent = "❌ Error al guardar. Reintentá.";
+      saveMsg.textContent = "No se pudo guardar. Reintentá.";
       saveMsg.className = "msg msg--error";
     }
   }
 
   function updateCounter() {
-    const n = occupied.size;
-    counter.textContent = `${n} día${n === 1 ? "" : "s"} ocupado${n === 1 ? "" : "s"}`;
+    counter.textContent = hayCambios() ? "Tenés cambios sin guardar" : "";
+    saveBtn.disabled = !hayCambios();
   }
 
   function render() {
@@ -70,6 +87,7 @@
     const startDow = (first.getDay() + 6) % 7;
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const today = todayStr();
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     let html = `<div class="cal"><div class="cal__nav">
       <button type="button" data-dir="-1" aria-label="Mes anterior">‹</button>
@@ -80,12 +98,15 @@
     for (let i = 0; i < startDow; i++) html += `<div class="cal__day cal__day--empty"></div>`;
     for (let d = 1; d <= daysInMonth; d++) {
       const key = ymd(viewYear, viewMonth, d);
+      const r = porDia.get(key);
       const cls = ["cal__day"];
-      if (occupied.has(key)) cls.push("cal__day--busy");
+      let estado = "libre";
+      if (r && r.estado === "sena") { cls.push("cal__day--sena"); estado = `${r.nombre}, esperando seña`; }
+      else if (r) { cls.push("cal__day--busy"); estado = `reservado por ${r.nombre}`; }
+      else if (manuales.has(key)) { cls.push("cal__day--manual"); estado = "bloqueado por vos"; }
       if (key < today) cls.push("cal__day--past");
       if (key === today) cls.push("cal__day--today");
-      const libre = !occupied.has(key);
-      html += `<button type="button" class="${cls.join(" ")}" data-key="${key}" aria-pressed="${!libre}" aria-label="${d} de ${MONTHS[viewMonth].toLowerCase()}: ${libre ? "libre" : "ocupado"}">${d}</button>`;
+      html += `<button type="button" class="${cls.join(" ")}" data-key="${key}" aria-label="${d} de ${MONTHS[viewMonth].toLowerCase()}: ${esc(estado)}" title="${esc(estado)}"><span>${d}</span>${r ? `<em>${esc(corto(r.nombre))}</em>` : ""}</button>`;
     }
     html += `</div></div>`;
     calEl.innerHTML = html;
@@ -98,20 +119,58 @@
     }));
     calEl.querySelectorAll("[data-key]").forEach((cell) => cell.addEventListener("click", () => {
       const k = cell.dataset.key;
-      if (occupied.has(k)) occupied.delete(k); else occupied.add(k);
+      const r = porDia.get(k);
+      if (r) { window.QLPReservas.abrir(r.id); return; }
+      if (manuales.has(k)) manuales.delete(k); else manuales.add(k);
       render();
-      updateCounter();
     }));
     updateCounter();
-    window.QLPHoy.pintarFindes(calFindes, occupied, 6);
+    pintarEstadias();
+  }
+
+  function pintarEstadias() {
+    const R = window.QLPReservas;
+    const hoy = todayStr();
+    const proximas = R.lista().filter((r) => ["sena", "confirmada", "en_curso"].includes(r.estado) && r.salida && r.salida >= hoy)
+      .sort((a, b) => a.entrada.localeCompare(b.entrada)).slice(0, 6);
+    if (!proximas.length) {
+      const p = document.createElement("p");
+      p.className = "vacio";
+      p.textContent = "No hay estadías próximas.";
+      calEstadias.replaceChildren(p);
+      return;
+    }
+    calEstadias.replaceChildren(...proximas.map((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fila fila--boton fila--dia";
+      const dia = document.createElement("div");
+      dia.className = "dia";
+      const [, m, d] = r.entrada.split("-").map(Number);
+      const mes = document.createElement("small");
+      mes.textContent = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][m - 1];
+      dia.append(String(d), mes);
+      const txt = document.createElement("div");
+      const nom = document.createElement("b");
+      nom.textContent = r.nombre;
+      const sub = document.createElement("span");
+      sub.className = "fila__sub";
+      sub.textContent = [R.rango(r), r.personas ? `${r.personas} personas` : "", R.etiqueta(r.estado)[0].toLowerCase()].filter(Boolean).join(" · ");
+      txt.append(nom, sub);
+      b.append(dia, txt, document.createElement("span"));
+      b.addEventListener("click", () => R.abrir(r.id));
+      return b;
+    }));
   }
 
   // Secciones del menú. En el celular, Resumen y Mi alojamiento van dentro de "Más".
-  const SECCIONES = ["hoy", "disponibilidad", "conversaciones", "avisos", "resumen", "alojamiento", "mas"];
-  const EN_MAS = ["resumen", "alojamiento"];
+  const SECCIONES = ["hoy", "reservas", "disponibilidad", "conversaciones", "avisos", "resumen", "alojamiento", "mas"];
+  const EN_MAS = ["disponibilidad", "resumen", "alojamiento"];
   const tabs = document.querySelectorAll("[data-tab]");
+  let tabActual = "hoy";
   function mostrarTab(nombre) {
     if (!SECCIONES.includes(nombre)) nombre = "hoy";
+    tabActual = nombre;
     const enCelular = matchMedia("(max-width: 760px)").matches;
     tabs.forEach((t) => {
       const activa = t.dataset.tab === nombre || (enCelular && t.dataset.tab === "mas" && EN_MAS.includes(nombre));
@@ -124,6 +183,8 @@
     window.scrollTo(0, 0);
     window.QLPChats.refrescar(nombre);
     if (nombre === "hoy") window.QLPHoy.cargar();
+    if (nombre === "reservas") window.QLPReservas.cargar();
+    if (nombre === "disponibilidad") cargarCalendario();
     if (nombre === "resumen") window.QLPResumen.cargar();
     if (nombre === "alojamiento") window.QLPAlojamiento.cargar();
   }
@@ -146,6 +207,23 @@
     },
   });
 
+  const sesionVencida = () => {
+    salir();
+    loginMsg.textContent = "Sesión vencida, volvé a entrar.";
+    loginMsg.className = "msg msg--error";
+  };
+
+  // Cuando cambia una reserva, se actualiza lo que depende de ella en la pantalla que se está mirando.
+  window.QLPReservas.iniciar({
+    onUnauthorized: sesionVencida,
+    abrirChat: (id) => { mostrarTab("conversaciones"); window.QLPChats.abrir(id); },
+    alCambiar: () => {
+      if (tabActual === "disponibilidad") cargarCalendario();
+      if (tabActual === "hoy") window.QLPHoy.pintar();
+      window.QLPChats.repintarAvisos();
+    },
+  });
+
   window.QLPHoy.iniciar({
     ir: mostrarTab,
     abrirChat: (id) => { mostrarTab("conversaciones"); window.QLPChats.abrir(id); },
@@ -163,9 +241,8 @@
   async function enterPanel() {
     loginSec.classList.add("hidden");
     panelSec.classList.remove("hidden");
-    await loadOccupied();
-    render();
-    window.QLPChats.cargarAvisos(); // para el contador de reservas pendientes
+    await window.QLPReservas.cargar(); // para Hoy, el calendario, los avisos y el contador del menú
+    window.QLPChats.cargarAvisos(); // para el contador de avisos
     cargarSalud();
     // El link del mail de aviso trae #chat=<id>: abre esa conversación directo.
     const chat = new URLSearchParams(location.hash.slice(1)).get("chat");

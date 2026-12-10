@@ -244,6 +244,14 @@ async function avisar(ctx, motivo, resumen) {
   }
   if (conv.origen) aviso.origen = conv.origen;
   registrarAviso(aviso);
+  // Un pedido de reserva queda también como reserva en el panel, con las fechas y el total que cotizó el bot.
+  if (motivo === "reservar") {
+    try {
+      require("../lib/reservas").desdeAviso(aviso, conv.cotizacion);
+    } catch (e) {
+      console.error("[reservas] no se pudo crear la reserva del aviso:", e.message);
+    }
+  }
   await ctx.notificarLauti(aviso);
 }
 
