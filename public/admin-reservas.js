@@ -406,6 +406,7 @@
       const datos = leerFicha();
       if (id === NUEVA) {
         if (!datos.nombre.trim()) { toast("Poné el nombre del huésped.", true); return false; }
+        if (!datos.senaVence) delete datos.senaVence; // la pone el servidor: hoy + los días para pagar la seña
         const creada = await post("/api/admin/reservas", { datos });
         borrador = null;
         abierta = creada.reserva.id;
