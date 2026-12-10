@@ -18,7 +18,7 @@
   const avisosBadge = $("avisosBadge");
   const origenEl = $("chatOrigen");
 
-  const QUIEN = { cliente: "Cliente", bot: "Bot", lauti: "Vos", anuncio: "Saludo del anuncio", auto: "Bot (pidió que escriba)" };
+  const QUIEN = { cliente: "Cliente", bot: "Asistente", lauti: "Vos", anuncio: "Saludo del anuncio", auto: "Asistente (pidió que escriba)" };
   const PAUSA_HORAS = 24 * 30; // "Pausar bot" deja la charla en tus manos hasta que la reactives (máx. 30 días)
 
   const ESTADOS = [
@@ -46,8 +46,8 @@
     const hoy = new Date();
     const mismoDia = d.toDateString() === hoy.toDateString();
     return mismoDia
-      ? d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-      : d.toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      ? d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      : d.toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   }
 
   async function api(url, opciones = {}) {
@@ -90,8 +90,8 @@
       top.append(el("span", null, nombreDe(c)), el("time", null, fecha(c.ultimo.ts)));
       const tags = el("div");
       tags.append(el("span", "tag", c.canal));
-      if (c.pausado_hasta) tags.append(el("span", "tag tag--pausa", "Bot pausado"));
-      if (c.silenciado) tags.append(el("span", "tag tag--pausa", "Bot callado hoy"));
+      if (c.pausado_hasta) tags.append(el("span", "tag tag--pausa", "Asistente pausado"));
+      if (c.silenciado) tags.append(el("span", "tag tag--pausa", "Asistente callado hoy"));
       if (c.origen) tags.append(el("span", "tag tag--anuncio", c.origen.tipo === "publicacion" ? "Posteo" : "Anuncio"));
       const quien = QUIEN[c.ultimo.de === "user" ? "cliente" : c.ultimo.de === "assistant" ? "bot" : c.ultimo.de] || "";
       b.append(top, tags, el("div", "chat-item__text", (quien ? quien + ": " : "") + c.ultimo.texto));
@@ -105,11 +105,11 @@
     const partes = [c.canal];
     if (c.pausado_hasta) {
       const hasta = new Date(c.pausado_hasta);
-      partes.push(hasta - Date.now() > 7 * 86400000 ? "bot pausado hasta que lo reactives" : "bot pausado hasta " + fecha(hasta.toISOString()));
+      partes.push(hasta - Date.now() > 7 * 86400000 ? "asistente pausado hasta que lo reactives" : "asistente pausado hasta " + fecha(hasta.toISOString()));
     } else if (c.silenciado) {
-      partes.push(`bot callado hoy (${c.silenciado})`);
+      partes.push(`asistente callado hoy (${c.silenciado})`);
     } else {
-      partes.push("bot activo");
+      partes.push("asistente activo");
     }
     estadoEl.textContent = partes.join(" · ");
     const pausado = Boolean(c.pausado_hasta || c.silenciado);
@@ -252,7 +252,7 @@
     }
     // Una consulta que el bot no supo responder: la respuesta del dueño puede quedar como pregunta frecuente.
     if (a.motivo === "consulta" && window.QLPAlojamiento) {
-      const faq = el("button", "btn btn--ghost btn--sm", "❓ Guardar respuesta para el bot");
+      const faq = el("button", "btn btn--ghost btn--sm", "Enseñarle la respuesta");
       faq.type = "button";
       faq.addEventListener("click", () => window.QLPAlojamiento.abrirFaq(a.resumen));
       (card.querySelector(".aviso__acciones") || card).append(faq);

@@ -4,216 +4,426 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#171717" />
   <title>Panel — Quinta La Poro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    body { background: var(--cream-2); }
-    .admin { max-width: 860px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
-    .admin__head { text-align: center; margin-bottom: 1.5rem; }
-    .admin__head h1 { color: var(--green-dark); font-size: 1.8rem; }
-    .admin__head p { color: var(--muted); }
-    .login { max-width: 360px; margin: 4rem auto; background: #fff; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
-    .login h1 { color: var(--green-dark); margin-bottom: 1rem; font-size: 1.5rem; }
-    .login input { width: 100%; padding: 0.8rem 1rem; border: 2px solid #e3dcc9; border-radius: 12px; font-size: 1rem; margin-bottom: 1rem; font-family: var(--font-body); }
-    .login input:focus { outline: none; border-color: var(--green); }
-    .msg { min-height: 1.4rem; font-size: 0.9rem; margin-top: 0.6rem; }
-    .msg--error { color: #c0392b; }
-    .msg--ok { color: var(--green); }
-    .admin__bar { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; align-items: center; margin-top: 1.5rem; }
-    .cal__day { cursor: pointer; user-select: none; transition: transform 0.05s; }
-    .cal__day:not(.cal__day--empty):hover { transform: scale(1.06); outline: 2px solid var(--green); }
-    .hidden { display: none; }
-    .hint { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 0.8rem; }
-    .pill { background: #fff; border-radius: 999px; padding: 0.4rem 1rem; color: var(--muted); font-size: 0.9rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .admin--wide { max-width: 1100px; }
-    .tabs { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
-    .tab { border: 2px solid var(--green); background: transparent; color: var(--green-dark); border-radius: 999px; padding: 0.5rem 1.1rem; font: 600 0.95rem var(--font-body); cursor: pointer; }
-    .tab[aria-selected="true"] { background: var(--green); color: #fff; }
-    .tab__badge { background: var(--terra); color: #fff; border-radius: 999px; padding: 0 0.45rem; margin-left: 0.3rem; font-size: 0.8rem; }
-    .chats { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; min-height: 60vh; }
-    .chats__list, .chats__detail { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-    .chats__list { overflow-y: auto; max-height: 75vh; }
-    .chat-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eee5d3; background: #fff; padding: 0.8rem 1rem; cursor: pointer; font-family: var(--font-body); }
-    .chat-item:hover, .chat-item[aria-current="true"] { background: var(--cream); }
-    .chat-item__top { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 700; color: var(--ink); }
-    .chat-item__top time { font-weight: 400; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
-    .chat-item__text { color: var(--muted); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 0.2rem; }
-    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 6px; padding: 0.05rem 0.4rem; margin-right: 0.3rem; background: var(--cream-2); color: var(--green-dark); }
-    .tag--pausa { background: #fde8d8; color: var(--terra-dark); }
-    .chats__detail { display: flex; flex-direction: column; max-height: 75vh; }
-    .detail__head { padding: 0.9rem 1rem; border-bottom: 1px solid #eee5d3; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
-    .detail__head h2 { font-size: 1.1rem; color: var(--green-dark); margin: 0; }
-    .detail__estado { color: var(--muted); font-size: 0.85rem; }
-    .detail__acciones { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .btn--sm { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
-    .mensajes { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--cream); }
-    .burbuja { max-width: 78%; padding: 0.55rem 0.8rem; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.35; }
-    .burbuja--cliente { align-self: flex-start; background: #fff; }
-    .burbuja--bot { align-self: flex-end; background: #dcefe1; }
-    .burbuja--lauti { align-self: flex-end; background: #fbe3d3; }
-    .burbuja--auto { align-self: flex-end; background: #fbe3d3; }
-    .burbuja--anuncio { align-self: flex-end; background: #eceae4; }
-    .burbuja--no-enviado { opacity: 0.55; border: 1px dashed var(--muted); }
-    .burbuja__meta { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
-    .responder { display: flex; gap: 0.5rem; padding: 0.8rem; border-top: 1px solid #eee5d3; }
-    .responder textarea { flex: 1; resize: vertical; min-height: 2.8rem; max-height: 10rem; padding: 0.6rem 0.8rem; border: 2px solid #e3dcc9; border-radius: 12px; font: 1rem var(--font-body); }
-    .responder textarea:focus { outline: none; border-color: var(--green); }
-    .vacio { color: var(--muted); text-align: center; padding: 2rem 1rem; }
-    .avisos { display: flex; flex-direction: column; gap: 0.7rem; }
-    .aviso { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.9rem 1.1rem; }
-    .aviso__top { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 700; color: var(--green-dark); }
-    .aviso__top time { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
-    .aviso p { margin: 0.4rem 0 0; white-space: pre-wrap; }
-    .aviso__estado { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.7rem; }
-    .aviso__estado-label { font-size: 0.85rem; color: var(--muted); margin-right: 0.2rem; }
-    .estado-btn { border: 2px solid #e3dcc9; background: #fff; color: var(--ink); border-radius: 999px; padding: 0.35rem 0.8rem; font: 600 0.85rem var(--font-body); cursor: pointer; min-height: 2.2rem; }
-    .estado-btn[aria-pressed="true"][data-estado="pendiente"] { background: #fff4d6; border-color: #e0b84a; }
-    .estado-btn[aria-pressed="true"][data-estado="confirmada"] { background: var(--green); border-color: var(--green); color: #fff; }
-    .estado-btn[aria-pressed="true"][data-estado="caida"] { background: #eceae4; border-color: #b9b3a5; color: var(--muted); }
-    .aviso__datos { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
-    .aviso--confirmada { border-left: 5px solid var(--green); }
-    .aviso--caida { opacity: 0.7; }
-    .aviso--pendiente { border-left: 5px solid #e0b84a; }
-    .aviso__acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .tag--anuncio { background: #e4eefb; color: #24508f; }
-    .filtros { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-bottom: 1rem; }
-    .filtro { border: 1px solid #d9d1bd; background: #fff; color: var(--ink); border-radius: 999px; padding: 0.35rem 0.85rem; font: 600 0.85rem var(--font-body); cursor: pointer; }
-    .filtro[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
-    .detail__origen { font-size: 0.82rem; color: #24508f; margin-top: 0.2rem; }
-    .resumen__bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: center; margin-bottom: 1.2rem; }
-    .resumen__label { font-weight: 700; color: var(--green-dark); }
-    .resumen__mes { padding: 0.45rem 0.8rem; border: 2px solid #e3dcc9; border-radius: 12px; font: 1rem var(--font-body); background: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.8rem; }
-    .stat { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.9rem 1rem; }
-    .stat__label { font-size: 0.85rem; color: var(--muted); }
-    .stat__valor { font: 600 1.7rem var(--font-title); color: var(--green-dark); margin-top: 0.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .stat__detalle { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
-    .delta { font-size: 0.8rem; font-weight: 700; margin-left: 0.3rem; white-space: nowrap; }
-    .delta--sube { color: var(--green); }
-    .delta--baja { color: #c0392b; }
-    .delta--igual { color: var(--muted); }
-    .stat--destacado { background: var(--green-dark); }
-    .stat--destacado .stat__label, .stat--destacado .stat__detalle { color: #d6e8dc; }
-    .stat--destacado .stat__valor { color: #fff; }
-    .stat--destacado .delta--sube, .stat--destacado .delta--baja, .stat--destacado .delta--igual { color: #fff; }
-    .resumen__titulo { color: var(--green-dark); font-size: 1.15rem; margin: 1.6rem 0 0.7rem; }
-    .tabla-wrap { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
-    .tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 520px; }
-    .tabla th, .tabla td { padding: 0.6rem 0.8rem; text-align: right; border-bottom: 1px solid #eee5d3; font-variant-numeric: tabular-nums; }
-    .tabla th:first-child, .tabla td:first-child { text-align: left; max-width: 260px; overflow-wrap: anywhere; }
-    .tabla th { color: var(--muted); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.02em; }
-    .tabla tr:last-child td { border-bottom: 0; }
-    .resumen__ayuda { margin-top: 1.4rem; background: #fff; border-radius: var(--radius); padding: 0.8rem 1rem; box-shadow: var(--shadow); font-size: 0.9rem; }
-    .resumen__ayuda summary { cursor: pointer; font-weight: 700; color: var(--green-dark); }
-    .resumen__ayuda ul { margin: 0.6rem 0 0; padding-left: 1.1rem; }
-    .resumen__ayuda li { margin-bottom: 0.35rem; }
-    .chat-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    /* Panel con la marca Fogón: el mismo diseño para todos los clientes de la agencia.
+       Menú negro, superficie de trabajo blanca, verde flúor solo para lo activo, azul para lo informativo. */
+    body.fogon {
+      --f-ink: #171717; --f-lime: #cbff03; --f-blue: #1800ad; --f-bg: #f4f4f1; --f-surface: #fff;
+      --f-line: #e6e6e1; --f-mute: #6b6b66; --f-soft: #f7f7f4; --f-blue-soft: #ebe8ff; --f-lime-soft: #f3ffc2;
+      --f-busy: #ececea; --f-warn: #b42318; --f-warn-soft: #fdecea; --f-amb: #8a5a00; --f-amb-soft: #fff3d6;
+      --f-r: 14px; --f-r-lg: 20px;
+      /* Las variables de la web pública, llevadas a Fogón para que los componentes viejos sigan andando. */
+      --green: var(--f-ink); --green-dark: var(--f-ink); --terra: var(--f-ink); --terra-dark: #000;
+      --cream: var(--f-soft); --cream-2: var(--f-bg); --ink: var(--f-ink); --muted: var(--f-mute);
+      --radius: var(--f-r-lg); --shadow: none;
+      --font-title: Poppins, system-ui, sans-serif; --font-body: Poppins, system-ui, sans-serif;
+      background: var(--f-bg); color: var(--f-ink); font: 15px/1.5 var(--font-body); color-scheme: light;
+    }
+    .fogon *, .fogon *::before, .fogon *::after { min-width: 0; }
+    .fogon h1, .fogon h2, .fogon h3 { font-family: var(--font-title); letter-spacing: -0.02em; line-height: 1.15; font-weight: 600; color: var(--f-ink); }
+    .fogon h1 { font-size: clamp(24px, 3vw, 30px); font-weight: 700; }
+    .fogon h2 { font-size: 18px; }
+    .fogon :focus-visible { outline: 3px solid var(--f-blue); outline-offset: 2px; }
+    .fogon button, .fogon input, .fogon textarea, .fogon select { font-family: inherit; color: inherit; }
+    svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     [hidden] { display: none !important; }
-    .volver { display: none; }
-    /* Mi alojamiento */
-    .aloj { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 5rem; }
-    .aloj__card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; }
-    .aloj__card h2 { font-size: 1.15rem; color: var(--green-dark); margin: 0 0 0.3rem; }
-    .aloj__card > p.hint { text-align: left; margin: 0 0 0.8rem; }
-    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
-    .campo { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; color: var(--ink); font-size: 0.92rem; }
-    .campo small { font-weight: 400; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* ===== Botones ===== */
+    .fogon .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--f-ink); background: var(--f-surface); color: var(--f-ink); font: 600 14px var(--font-body); text-decoration: none; white-space: nowrap; transition: background 0.15s; }
+    .fogon .btn:hover { transform: none; background: var(--f-soft); }
+    .fogon .btn--primary { background: var(--f-ink); color: #fff; }
+    .fogon .btn--primary:hover { background: #000; }
+    .fogon .btn--lime { background: var(--f-lime); border-color: var(--f-lime); }
+    .fogon .btn--lime:hover { background: #bdf000; }
+    .fogon .btn--ghost { background: var(--f-surface); color: var(--f-ink); border: 1.5px solid var(--f-ink); }
+    .fogon .btn--ghost:hover { background: var(--f-soft); color: var(--f-ink); }
+    .fogon .btn--sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+    .fogon .btn:disabled { opacity: 0.45; cursor: default; }
+    .msg { min-height: 1.4rem; font-size: 14px; margin-top: 0.6rem; }
+    .msg--error { color: var(--f-warn); }
+    .msg--ok { color: #1f7a3f; }
+    .hint { color: var(--f-mute); font-size: 14px; }
+    .vacio { color: var(--f-mute); text-align: center; padding: 24px 16px; font-size: 14px; }
+    .tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; margin-right: 4px; background: var(--f-busy); color: #45453f; white-space: nowrap; }
+    .tag--pausa { background: var(--f-warn-soft); color: var(--f-warn); }
+    .tag--anuncio { background: var(--f-blue-soft); color: var(--f-blue); }
+    .tag--lime { background: var(--f-lime); color: var(--f-ink); }
+    .tag--amb { background: var(--f-amb-soft); color: var(--f-amb); }
+    .card { background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); padding: 20px; }
+
+    /* ===== Ingreso ===== */
+    .login { max-width: 380px; margin: 12vh auto 0; background: var(--f-surface); border: 1px solid var(--f-line); padding: 28px; border-radius: var(--f-r-lg); box-shadow: none; text-align: left; }
+    .login__marca { display: flex; align-items: center; gap: 8px; font: 700 20px var(--font-title); margin-bottom: 18px; }
+    .login__marca svg { width: 26px; height: 26px; color: var(--f-ink); }
+    .login h1 { font-size: 22px; margin-bottom: 4px; }
+    .login p { color: var(--f-mute); font-size: 14px; margin-bottom: 18px; }
+    .login label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 6px; }
+    .login input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--f-line); border-radius: 12px; font-size: 16px; margin-bottom: 14px; }
+    .login input:focus { outline: none; border-color: var(--f-ink); }
+    .login .btn { width: 100%; }
+
+    /* ===== Estructura: menú lateral + contenido ===== */
+    .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+    .side { background: var(--f-ink); color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .side__marca { display: flex; align-items: center; gap: 8px; font: 700 20px var(--font-title); letter-spacing: -0.02em; margin: 0 10px 18px; color: #fff; }
+    .side__marca svg { width: 24px; height: 24px; color: var(--f-lime); }
+    .prop { background: #232323; border-radius: var(--f-r); padding: 12px 14px; margin-bottom: 10px; }
+    .prop b { display: block; font-size: 14px; }
+    .prop span { font-size: 13px; color: #a8a8a2; display: inline-flex; align-items: center; gap: 6px; }
+    .prop span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #7d7d77; }
+    .prop span[data-salud="ok"]::before { background: var(--f-lime); }
+    .prop span[data-salud="mal"]::before { background: #ff6b5b; }
+    .menu { display: grid; gap: 2px; }
+    .menu__h { margin: 14px 14px 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8d8d87; font-weight: 600; }
+    .menu__item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 14px; min-height: 42px; border: 0; border-radius: 12px; background: transparent; color: #d6d6d0; font: 500 15px var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+    .menu__item:hover { background: #262626; color: #fff; }
+    .menu__item[aria-current="page"] { background: var(--f-lime); color: var(--f-ink); }
+    .menu__corto, .menu__item--mas { display: none; }
+    .badge { margin-left: auto; background: var(--f-blue); color: #fff; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
+    .menu__item[aria-current="page"] .badge { background: var(--f-ink); color: var(--f-lime); }
+    .side__pie { margin-top: auto; display: grid; gap: 2px; border-top: 1px solid #2c2c2c; padding-top: 12px; }
+    .side__pie .menu__item { color: #a8a8a2; font-size: 14px; }
+    .side__pie .menu__item:hover { color: #fff; }
+    main.contenido { padding: 28px clamp(16px, 3vw, 40px) 48px; max-width: 1240px; width: 100%; }
+    .tope { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
+    .tope p { color: var(--f-mute); margin-top: 6px; max-width: 720px; }
+    .tope__acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* ===== Hoy ===== */
+    .vistazo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .vistazo__item { display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+    .vistazo__item:hover { border-color: var(--f-ink); }
+    .vistazo__item span { font-size: 14px; color: var(--f-mute); }
+    .vistazo__item b { font: 700 34px/1.05 var(--font-title); letter-spacing: -0.02em; }
+    .vistazo__item b.palabra { font-size: 26px; padding: 4px 0 3px; }
+    .vistazo__item small { font-size: 13px; color: var(--f-mute); overflow-wrap: anywhere; }
+    .vistazo__item--alerta { background: var(--f-ink); border-color: var(--f-ink); color: #fff; }
+    .vistazo__item--alerta span, .vistazo__item--alerta small { color: #c4c4be; }
+    .vistazo__item--alerta b { color: var(--f-lime); }
+    .hoy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .pila { display: grid; gap: 14px; }
+    .card__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .lnk { border: 0; background: none; padding: 0; font: 500 14px var(--font-body); color: var(--f-blue); cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .lnk:hover { text-decoration: underline; }
+    .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--f-line); }
+    .fila:last-child { border-bottom: 0; }
+    .fila__sub { display: block; font-size: 13px; color: var(--f-mute); overflow-wrap: anywhere; }
+    .fila__txt { display: block; font-size: 13px; color: var(--f-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fila__acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .fila--boton { width: 100%; border: 0; border-bottom: 1px solid var(--f-line); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+    .fila--boton:hover b { text-decoration: underline; }
+    .dia { width: 52px; height: 52px; border-radius: 12px; background: var(--f-soft); display: grid; place-items: center; align-content: center; text-align: center; line-height: 1.05; font-weight: 700; font-size: 17px; }
+    .dia small { display: block; font-size: 11px; font-weight: 500; color: var(--f-mute); }
+    .fila--dia { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 14px; }
+
+    /* ===== Calendario ===== */
+    .cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .fogon .calendar { background: transparent; box-shadow: none; padding: 0; max-width: none; margin: 0; }
+    .fogon .cal__nav button { width: 44px; height: 44px; border-radius: 999px; background: var(--f-surface); border: 1.5px solid var(--f-ink); color: var(--f-ink); }
+    .fogon .cal__nav button:hover { background: var(--f-soft); color: var(--f-ink); }
+    .fogon .cal__title { font: 600 18px var(--font-title); color: var(--f-ink); }
+    .fogon .cal__dow { font-size: 12px; font-weight: 600; text-transform: none; }
+    .fogon .cal__day { aspect-ratio: 1.25; border-radius: 12px; border: 1.5px solid var(--f-line); background: var(--f-surface); font: 600 15px var(--font-body); color: var(--f-ink); align-items: flex-start; justify-content: flex-start; padding: 8px 10px; cursor: pointer; transition: none; }
+    .fogon .cal__day:hover { transform: none; outline: 0; border-color: var(--f-ink); }
+    .fogon .cal__day--empty { border: 0; background: transparent; cursor: default; }
+    .fogon .cal__day--busy { background: var(--f-ink); border-color: var(--f-ink); color: #fff; text-decoration: none; }
+    .fogon .cal__day--past { opacity: 1; background: transparent; border-color: transparent; color: #bdbdb6; }
+    .fogon .cal__day--busy.cal__day--past { background: var(--f-busy); color: #8d8d87; }
+    .fogon .cal__day--today { outline: 0; box-shadow: inset 0 0 0 2px var(--f-ink); }
+    .fogon .cal__day--busy.cal__day--today { box-shadow: inset 0 0 0 2px var(--f-lime); }
+    .fogon .calendar__legend { justify-content: flex-start; gap: 18px; font-size: 13px; color: var(--f-mute); }
+    .fogon .dot { width: 14px; height: 14px; border-radius: 4px; }
+    .fogon .dot--free { background: #fff; border: 1.5px solid var(--f-line); }
+    .fogon .dot--busy { background: var(--f-ink); }
+    .guardar-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+    .contador { font-size: 14px; color: var(--f-mute); }
+
+    /* ===== Conversaciones ===== */
+    .chats { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: min(740px, calc(100vh - 150px)); min-height: 520px; background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); overflow: hidden; }
+    .chats__list { border-right: 1px solid var(--f-line); overflow-y: auto; }
+    .chats__detail { display: flex; flex-direction: column; min-height: 0; }
+    .chat-item { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--f-line); background: none; padding: 14px 16px; cursor: pointer; font-family: inherit; }
+    .chat-item:hover { background: var(--f-soft); }
+    .chat-item[aria-current="true"] { background: var(--f-lime-soft); box-shadow: inset 3px 0 0 var(--f-ink); }
+    .chat-item__top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 14px; }
+    .chat-item__top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-item__top time { font-weight: 400; color: var(--f-mute); font-size: 12px; white-space: nowrap; }
+    .chat-item__text { color: var(--f-mute); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .detail__head { padding: 14px 20px; border-bottom: 1px solid var(--f-line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .detail__head h2 { margin: 0; }
+    .detail__estado { color: var(--f-mute); font-size: 13px; }
+    .detail__origen { font-size: 13px; color: var(--f-blue); margin-top: 2px; }
+    .detail__acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .volver { display: none; margin-bottom: 6px; }
+    .mensajes { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: var(--f-soft); }
+    .burbuja { max-width: 75%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; }
+    .burbuja--cliente { align-self: flex-start; background: #fff; border: 1px solid var(--f-line); border-bottom-left-radius: 4px; }
+    .burbuja--bot { align-self: flex-end; background: var(--f-ink); color: #fff; border-bottom-right-radius: 4px; }
+    .burbuja--lauti, .burbuja--auto { align-self: flex-end; background: var(--f-blue); color: #fff; border-bottom-right-radius: 4px; }
+    .burbuja--anuncio { align-self: flex-end; background: var(--f-busy); }
+    .burbuja--no-enviado { opacity: 0.55; border: 1px dashed var(--f-mute); }
+    .burbuja__meta { display: block; font-size: 11px; color: var(--f-mute); margin-top: 4px; }
+    .burbuja--bot .burbuja__meta { color: #a8a8a2; }
+    .burbuja--lauti .burbuja__meta, .burbuja--auto .burbuja__meta { color: #cfc9ff; }
+    .responder { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--f-line); align-items: flex-end; }
+    .responder textarea { flex: 1; resize: vertical; min-height: 48px; max-height: 10rem; padding: 10px 12px; border: 1.5px solid var(--f-line); border-radius: 12px; font-size: 16px; }
+    .responder textarea:focus { outline: none; border-color: var(--f-ink); }
+
+    /* ===== Avisos ===== */
+    .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filtro { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--f-line); background: var(--f-surface); font: 500 13px var(--font-body); cursor: pointer; }
+    .filtro[aria-pressed="true"] { background: var(--f-ink); border-color: var(--f-ink); color: #fff; }
+    .avisos { display: grid; gap: 12px; }
+    .aviso { background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); padding: 18px 20px; }
+    .aviso__top { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+    .aviso__top span::first-letter { text-transform: uppercase; }
+    .aviso__top time { font-weight: 400; color: var(--f-mute); font-size: 13px; white-space: nowrap; }
+    .aviso p { margin: 6px 0 0; white-space: pre-wrap; color: #33332f; }
+    .aviso__datos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+    .aviso__estado { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+    .aviso__estado-label { font-size: 13px; color: var(--f-mute); margin-right: 4px; }
+    .estado-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--f-line); background: var(--f-surface); font: 600 13px var(--font-body); cursor: pointer; }
+    .estado-btn[aria-pressed="true"][data-estado="pendiente"] { background: var(--f-amb-soft); border-color: #c99a2e; color: var(--f-amb); }
+    .estado-btn[aria-pressed="true"][data-estado="confirmada"] { background: var(--f-lime); border-color: var(--f-lime); color: var(--f-ink); }
+    .estado-btn[aria-pressed="true"][data-estado="caida"] { background: var(--f-busy); border-color: var(--f-busy); color: #45453f; }
+    .aviso__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .aviso--pendiente { box-shadow: inset 4px 0 0 #c99a2e; }
+    .aviso--confirmada { box-shadow: inset 4px 0 0 var(--f-lime); }
+    .aviso--caida { opacity: 0.7; }
+
+    /* ===== Resumen ===== */
+    .resumen__mes { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--f-line); border-radius: 12px; font: 15px var(--font-body); background: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .stat { background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); padding: 18px 20px; box-shadow: none; }
+    .stat__label { font-size: 14px; color: var(--f-mute); }
+    .stat__valor { font: 700 30px/1.1 var(--font-title); letter-spacing: -0.02em; color: var(--f-ink); margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .stat__detalle { font-size: 13px; color: var(--f-mute); margin-top: 4px; }
+    .delta { font: 600 13px var(--font-body); margin-left: 6px; white-space: nowrap; letter-spacing: 0; }
+    .delta--sube { color: #1f7a3f; }
+    .delta--baja { color: var(--f-warn); }
+    .delta--igual { color: var(--f-mute); }
+    .stat--destacado { background: var(--f-ink); border-color: var(--f-ink); }
+    .stat--destacado .stat__label, .stat--destacado .stat__detalle { color: #c4c4be; }
+    .stat--destacado .stat__valor { color: var(--f-lime); }
+    .stat--destacado .delta--sube, .stat--destacado .delta--baja, .stat--destacado .delta--igual { color: #fff; }
+    .resumen__titulo { font-size: 18px; margin: 24px 0 10px; }
+    .tabla-wrap { background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); overflow-x: auto; box-shadow: none; }
+    .tabla { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+    .tabla th, .tabla td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--f-line); font-variant-numeric: tabular-nums; }
+    .tabla th:first-child, .tabla td:first-child { text-align: left; max-width: 280px; overflow-wrap: anywhere; }
+    .tabla th { color: var(--f-mute); font-weight: 500; font-size: 13px; }
+    .tabla tr:last-child td { border-bottom: 0; }
+    .resumen__ayuda { margin-top: 20px; background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); padding: 14px 18px; font-size: 14px; }
+    .resumen__ayuda summary { cursor: pointer; font-weight: 600; }
+    .resumen__ayuda ul { margin: 10px 0 0; padding-left: 18px; }
+    .resumen__ayuda li { margin-bottom: 6px; }
+    #resumenBody > .hint { margin: 10px 0; }
+
+    /* ===== Mi alojamiento ===== */
+    .aloj { display: grid; gap: 14px; padding-bottom: 5rem; }
+    .aloj__card { background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); padding: 20px; box-shadow: none; }
+    .aloj__card h2 { margin: 0 0 4px; }
+    .aloj__card > p.hint { text-align: left; margin: 0 0 14px; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .campo { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 14px; }
+    .campo small { font-weight: 400; color: var(--f-mute); font-size: 13px; }
     .campo--ancho { grid-column: 1 / -1; }
-    .aloj input, .aloj textarea, .aloj select, .dlg input, .dlg textarea { width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem; border: 2px solid #e3dcc9; border-radius: 12px; font: 1rem var(--font-body); background: #fff; }
-    .aloj textarea, .dlg textarea { resize: vertical; min-height: 3rem; }
-    .aloj input:focus, .aloj textarea:focus, .dlg input:focus, .dlg textarea:focus { outline: none; border-color: var(--green); }
+    .aloj input, .aloj textarea, .aloj select, .dlg input, .dlg textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--f-line); border-radius: 12px; font: 16px var(--font-body); background: #fff; }
+    .aloj textarea, .dlg textarea { resize: vertical; min-height: 3rem; line-height: 1.5; }
+    .aloj input:focus, .aloj textarea:focus, .dlg input:focus, .dlg textarea:focus { outline: none; border-color: var(--f-ink); }
     .plata { position: relative; }
-    .plata::before { content: "$"; position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
-    .plata input { padding-left: 1.6rem; }
-    .ejemplo { margin-top: 0.8rem; background: var(--cream); border-radius: 12px; padding: 0.6rem 0.8rem; font-size: 0.92rem; }
-    .faq { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.8rem 0; border-bottom: 1px solid #eee5d3; }
-    .faq .btn { align-self: flex-end; }
-    .faq__preg { font-weight: 700; }
-    .feriados { display: flex; flex-direction: column; max-height: 22rem; overflow-y: auto; margin-bottom: 0.8rem; }
-    .feriado { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid #eee5d3; }
-    .feriado__info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .feriado__info span { color: var(--muted); font-size: 0.88rem; }
+    .plata::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--f-mute); }
+    .plata input { padding-left: 26px; }
+    .ejemplo { margin-top: 14px; background: var(--f-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+    .faq { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--f-line); }
+    .faq .btn { justify-self: end; }
+    .faq__preg { font-weight: 600; }
+    .feriados { display: flex; flex-direction: column; max-height: 22rem; overflow-y: auto; margin-bottom: 12px; }
+    .feriado { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--f-line); }
+    .feriado__info { flex: 1; display: flex; flex-direction: column; }
+    .feriado__info span { color: var(--f-mute); font-size: 13px; }
     .feriado--quitado .feriado__info { opacity: 0.5; text-decoration: line-through; }
-    .fila-add { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .fila-add { display: flex; flex-wrap: wrap; gap: 8px; }
     .fila-add input[type="date"] { flex: 0 1 11rem; }
     .fila-add input[type="text"] { flex: 1 1 10rem; }
-    .guardar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 1rem; padding: 0.8rem; background: var(--cream-2); border-top: 1px solid #e3dcc9; }
-    .guardar .msg { margin: 0; min-height: 0; }
-    .guardar .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
-    .dlg { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-    .dlg__box { background: #fff; border-radius: var(--radius); padding: 1.2rem; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 0.6rem; }
-    .dlg__box h2 { font-size: 1.15rem; color: var(--green-dark); margin: 0; }
-    .dlg__acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
-    @media (max-width: 760px) {
-      .chats { grid-template-columns: 1fr; }
+    .guardar { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 12px 12px 20px; background: var(--f-ink); color: #fff; border-radius: var(--f-r-lg); }
+    .guardar:has(#alojSave:disabled):has(.msg:empty) { display: none; }
+    .guardar .msg { margin: 0; min-height: 0; color: #d6d6d0; order: -1; }
+    .guardar .msg--error { color: #ffb4aa; }
+    .guardar .msg--ok { color: var(--f-lime); }
+    .guardar .btn--primary { background: var(--f-lime); border-color: var(--f-lime); color: var(--f-ink); }
+    .guardar .btn--primary:disabled { background: #3a3a3a; border-color: #3a3a3a; color: #a8a8a2; opacity: 1; }
+    .dlg { position: fixed; inset: 0; z-index: 40; background: rgba(23, 23, 23, 0.5); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dlg__box { background: #fff; border-radius: var(--f-r-lg); padding: 22px; width: 100%; max-width: 480px; display: grid; gap: 10px; }
+    .dlg__box h2 { margin: 0; }
+    .dlg__acciones { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* ===== Más (celular) ===== */
+    .mas { display: grid; gap: 8px; }
+    .mas__item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 52px; background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r); font: 500 15px var(--font-body); text-decoration: none; color: var(--f-ink); cursor: pointer; text-align: left; width: 100%; }
+
+    @media (max-width: 1000px) {
+      .vistazo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hoy, .cal-wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .chats { grid-template-columns: minmax(0, 1fr); }
       .chats--abierta .chats__list { display: none; }
       .chats:not(.chats--abierta) .chats__detail { display: none; }
       .volver { display: inline-flex; }
-      .burbuja { max-width: 90%; }
-      .admin { padding: 1rem 0.8rem 3rem; }
-      .tabs { gap: 0.35rem; }
-      .tab { padding: 0.45rem 0.8rem; font-size: 0.88rem; }
-      .aloj__card { padding: 1rem; }
-      .feriados { max-height: none; }
-      .stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-      .stat { padding: 0.75rem 0.8rem; }
-      .stat__valor { font-size: 1.35rem; }
+    }
+    /* Celular: barra de abajo con lo de todos los días, el resto en "Más". */
+    @media (max-width: 760px) {
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .side { position: fixed; inset: auto 0 0 0; height: auto; flex-direction: row; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 30; overflow: visible; }
+      .side .side__marca, .prop, .side__pie, .menu__h { display: none; }
+      .menu { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; gap: 0; }
+      .menu__item:not([data-movil]) { display: none; }
+      .menu__item--mas { display: flex; }
+      .menu__largo { display: none; }
+      .menu__corto { display: inline; }
+      .menu__item { flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; padding: 8px 2px; min-height: 54px; text-align: center; position: relative; }
+      .menu__item .badge { position: absolute; top: 2px; right: calc(50% - 24px); font-size: 10px; padding: 0 6px; margin: 0; }
+      main.contenido { padding: 0 16px 104px; }
+      .movil-tope { display: flex !important; }
+      .chats { height: calc(100vh - 230px); }
+      .burbuja { max-width: 88%; }
+      .vistazo__item b { font-size: 28px; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat { padding: 14px; }
+      .stat__valor { font-size: 22px; }
       .tabla { min-width: 0; }
       .tabla thead { display: none; }
-      .tabla tr { display: block; padding: 0.7rem 0.9rem; border-bottom: 1px solid #eee5d3; }
+      .tabla tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--f-line); }
       .tabla tr:last-child { border-bottom: 0; }
-      .tabla td { display: flex; justify-content: space-between; padding: 0.15rem 0; border: 0; }
-      .tabla td:first-child { display: block; max-width: none; font-weight: 700; color: var(--green-dark); margin-bottom: 0.3rem; }
-      .tabla td[data-label]::before { content: attr(data-label); color: var(--muted); }
+      .tabla td { display: flex; justify-content: space-between; padding: 2px 0; border: 0; }
+      .tabla td:first-child { display: block; max-width: none; font-weight: 600; margin-bottom: 4px; }
+      .tabla td[data-label]::before { content: attr(data-label); color: var(--f-mute); }
+      .feriados { max-height: none; }
+      .guardar { bottom: 84px; }
+      .fogon .cal__day { padding: 5px 6px; font-size: 13px; aspect-ratio: 1; }
     }
+    @media (max-width: 420px) { .vistazo__item b.palabra { font-size: 22px; } }
+    .movil-tope { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--f-ink); color: #d6d6d0; margin: 0 -16px 18px; padding: 12px 16px; font-size: 13px; }
+    .movil-tope .side__marca { display: flex; margin: 0; font-size: 18px; }
   </style>
 </head>
-<body>
 
-  <!-- LOGIN -->
+<body class="fogon" data-dueno="{{DUENO}}">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-fogon" viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10.2A4.8 4.8 0 0 1 12 17.5a4.8 4.8 0 0 1-4.8-4.8c0-2 1-3.4 2.2-4.6.2 1.6 1 2.6 2 3 0-3 .2-5.4.6-8.6z"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h11"/></symbol>
+  </svg>
+
+  <!-- INGRESO -->
   <section id="login" class="login">
-    <h1>🔒 Panel Quinta La Poro</h1>
-    <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password" />
-    <button type="button" id="loginBtn" class="btn btn--primary" style="width:100%">Entrar</button>
-    <div id="loginMsg" class="msg"></div>
+    <div class="login__marca"><svg class="i"><use href="#i-fogon"/></svg>Fogón</div>
+    <h1>Panel de Quinta La Poro</h1>
+    <p>Reservas, charlas del asistente y todo lo de tu alojamiento.</p>
+    <label for="password">Contraseña</label>
+    <input type="password" id="password" autocomplete="current-password" />
+    <button type="button" id="loginBtn" class="btn btn--primary">Entrar</button>
+    <div id="loginMsg" class="msg" role="status"></div>
   </section>
 
   <!-- PANEL -->
-  <section id="panel" class="admin admin--wide hidden">
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab" role="tab" data-tab="disponibilidad" aria-selected="true">📅 Disponibilidad</button>
-      <button type="button" class="tab" role="tab" data-tab="conversaciones" aria-selected="false">💬 Conversaciones</button>
-      <button type="button" class="tab" role="tab" data-tab="avisos" aria-selected="false">🔔 Avisos<span id="avisosBadge" class="tab__badge" hidden></span></button>
-      <button type="button" class="tab" role="tab" data-tab="resumen" aria-selected="false">📊 Resumen del mes</button>
-      <button type="button" class="tab" role="tab" data-tab="alojamiento" aria-selected="false">🏡 Mi alojamiento</button>
-      <a href="/api/admin/copia" class="btn btn--ghost btn--sm" download title="Baja todo (fechas, charlas y avisos) para guardarlo fuera del servidor">💾 Copia</a>
-      <button type="button" id="logoutBtn" class="btn btn--ghost btn--sm">Salir</button>
-    </nav>
+  <div id="panel" class="app hidden">
+    <aside class="side">
+      <div class="side__marca"><svg class="i"><use href="#i-fogon"/></svg>Fogón</div>
+      <div class="prop"><b>Quinta La Poro</b><span id="saludBot">Asistente</span></div>
+      <nav class="menu" aria-label="Secciones del panel">
+        <button type="button" class="menu__item" data-tab="hoy" data-movil><svg class="i"><use href="#i-sun"/></svg><span>Hoy</span></button>
+        <p class="menu__h">Reservas</p>
+        <button type="button" class="menu__item" data-tab="disponibilidad" data-movil><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span></button>
+        <button type="button" class="menu__item" data-tab="conversaciones" data-movil><svg class="i"><use href="#i-chat"/></svg><span class="menu__largo">Conversaciones</span><span class="menu__corto">Chats</span></button>
+        <button type="button" class="menu__item" data-tab="avisos" data-movil><svg class="i"><use href="#i-bell"/></svg><span>Avisos</span><span id="avisosBadge" class="badge" hidden></span></button>
+        <p class="menu__h">Negocio</p>
+        <button type="button" class="menu__item" data-tab="resumen"><svg class="i"><use href="#i-chart"/></svg><span>Resumen del mes</span></button>
+        <p class="menu__h">Asistente</p>
+        <button type="button" class="menu__item" data-tab="alojamiento"><svg class="i"><use href="#i-home"/></svg><span>Mi alojamiento</span></button>
+        <button type="button" class="menu__item menu__item--mas" data-tab="mas" data-movil><svg class="i"><use href="#i-more"/></svg><span>Más</span></button>
+      </nav>
+      <div class="side__pie">
+        <a href="/api/admin/copia" class="menu__item" download title="Baja todo (fechas, charlas y avisos) para guardarlo fuera del servidor"><svg class="i"><use href="#i-down"/></svg>Descargar copia de datos</a>
+        <button type="button" class="menu__item" data-salir><svg class="i"><use href="#i-out"/></svg>Cerrar sesión</button>
+      </div>
+    </aside>
 
-    <div id="tab-disponibilidad">
-    <div class="admin__head">
-      <h1>📅 Gestión de disponibilidad</h1>
-      <p>Tocá un día para marcarlo <strong>ocupado</strong>. Tocá de nuevo para liberarlo. No te olvides de <strong>Guardar</strong>.</p>
-    </div>
+    <main class="contenido">
+      <div class="movil-tope"><div class="side__marca"><svg class="i"><use href="#i-fogon"/></svg>Fogón</div><span>Quinta La Poro</span></div>
 
-    <div id="calendar" class="calendar"></div>
+      <!-- HOY -->
+      <section id="tab-hoy" class="hidden">
+        <div class="tope">
+          <div><h1 id="hoySaludo">Hola</h1><p id="hoyFecha"></p></div>
+        </div>
+        <div id="hoyVistazo" class="vistazo"></div>
+        <div class="hoy">
+          <div class="card">
+            <div class="card__cab"><h2>Para mirar</h2><button type="button" class="lnk" data-ir="avisos">Ver avisos</button></div>
+            <p class="hint">Pedidos de reserva sin confirmar y lo que el asistente te pasó en los últimos 3 días.</p>
+            <div id="hoyAvisos"><p class="vacio">Cargando…</p></div>
+          </div>
+          <div class="pila">
+            <div class="card">
+              <div class="card__cab"><h2>Próximos fines de semana</h2><button type="button" class="lnk" data-ir="disponibilidad">Ver calendario</button></div>
+              <div id="hoyFindes"><p class="vacio">Cargando…</p></div>
+            </div>
+            <div class="card">
+              <div class="card__cab"><h2>Últimas charlas</h2><button type="button" class="lnk" data-ir="conversaciones">Ver todas</button></div>
+              <div id="hoyCharlas"><p class="vacio">Cargando…</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <div class="calendar__legend">
-      <span><i class="dot dot--free"></i> Disponible</span>
-      <span><i class="dot dot--busy"></i> Ocupado</span>
-    </div>
+      <!-- CALENDARIO -->
+      <section id="tab-disponibilidad" class="hidden">
+        <div class="tope">
+          <div><h1>Calendario</h1><p>Tocá un día para marcarlo ocupado y tocalo de nuevo para liberarlo. Al guardar, la web y el asistente lo usan al instante.</p></div>
+        </div>
+        <div class="cal-wrap">
+          <div class="card">
+            <div id="calendar" class="calendar"></div>
+            <div class="calendar__legend">
+              <span><i class="dot dot--free"></i> Libre</span>
+              <span><i class="dot dot--busy"></i> Ocupado</span>
+            </div>
+            <div class="guardar-cal">
+              <button type="button" id="saveBtn" class="btn btn--primary">Guardar cambios</button>
+              <span class="contador" id="counter">0 días ocupados</span>
+              <div id="saveMsg" class="msg" role="status" style="margin:0"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Próximos fines de semana</h2>
+            <div id="calFindes"></div>
+          </div>
+        </div>
+      </section>
 
-    <div class="admin__bar">
-      <span class="pill" id="counter">0 días ocupados</span>
-      <button type="button" id="saveBtn" class="btn btn--primary">💾 Guardar cambios</button>
-    </div>
-    <div id="saveMsg" class="msg" style="text-align:center"></div>
-    <p class="hint">Los cambios se ven en la web pública apenas guardás.</p>
-    </div>
-
-    <div id="tab-conversaciones" class="hidden">
-      <div id="chats" class="chats">
+      <!-- CONVERSACIONES -->
+      <section id="tab-conversaciones" class="hidden">
+        <div class="tope">
+          <div><h1>Conversaciones</h1><p>Todo lo que habló el asistente con la gente, en WhatsApp, Instagram y Facebook. Si escribís vos, el asistente se pausa en esa charla.</p></div>
+        </div>
+        <div id="chats" class="chats">
         <div id="chatList" class="chats__list"><p class="vacio">Cargando…</p></div>
         <div class="chats__detail">
           <div id="chatEmpty" class="vacio">Elegí una conversación para ver los mensajes.</div>
@@ -226,8 +436,8 @@
                 <div id="chatOrigen" class="detail__origen" hidden></div>
               </div>
               <div class="detail__acciones">
-                <button type="button" id="chatPause" class="btn btn--ghost btn--sm">⏸ Pausar bot</button>
-                <button type="button" id="chatResume" class="btn btn--ghost btn--sm">▶ Reactivar bot</button>
+                <button type="button" id="chatPause" class="btn btn--ghost btn--sm">Pausar asistente</button>
+                <button type="button" id="chatResume" class="btn btn--ghost btn--sm">Reactivar asistente</button>
               </div>
             </div>
             <div id="chatMessages" class="mensajes"></div>
@@ -239,23 +449,55 @@
           </div>
         </div>
       </div>
-    </div>
+      </section>
 
-    <div id="tab-avisos" class="hidden">
-      <div class="admin__head"><p>Lo que el bot te pidió que mires: reservas, visitas, consultas que no supo responder.</p></div>
-      <div class="filtros" role="group" aria-label="Filtrar avisos">
+      <!-- AVISOS -->
+      <section id="tab-avisos" class="hidden">
+        <div class="tope">
+          <div><h1>Avisos</h1><p>Lo que el asistente necesita que mires: pedidos de reserva, visitas y consultas que no supo responder.</p></div>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar avisos">
         <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos</button>
         <button type="button" class="filtro" data-filtro="pendiente" aria-pressed="false">Reservas pendientes</button>
         <button type="button" class="filtro" data-filtro="reservar" aria-pressed="false">Todas las reservas</button>
       </div>
       <div id="avisoList" class="avisos"><p class="vacio">Cargando…</p></div>
-    </div>
+      </section>
 
-    <div id="tab-alojamiento" class="hidden">
-      <div class="admin__head"><p>Lo que sabe el bot de tu casa. Cambiá lo que quieras y tocá <strong>Guardar</strong>: el bot lo usa desde el próximo mensaje.</p></div>
-      <form id="alojForm" class="aloj" autocomplete="off" novalidate>
+      <!-- RESUMEN -->
+      <section id="tab-resumen" class="hidden">
+        <div class="tope">
+          <div><h1>Resumen del mes</h1><p>Cuánto trabajó el asistente y cuántas reservas salieron, por canal y por anuncio.</p></div>
+          <div class="tope__acciones">
+        <label for="resumenMes" class="hint">Mes</label>
+        <select id="resumenMes" class="resumen__mes"></select>
+        <a id="resumenCsv" class="btn btn--ghost btn--sm" href="/api/admin/resumen.csv" download>Bajar CSV</a>
+      </div>
+        </div>
+        <div id="resumenBody"><p class="vacio">Cargando…</p></div>
+      <details class="resumen__ayuda">
+        <summary>¿Qué cuenta cada número?</summary>
+        <ul>
+          <li><strong>Conversaciones:</strong> charlas en las que el cliente escribió al menos una vez en el mes.</li>
+          <li><strong>Fuera de horario:</strong> charlas con algún mensaje del cliente entre las 22 y las 8. Las atendió el bot mientras dormías.</li>
+          <li><strong>Curiosos:</strong> charlas del mes en las que el bot no tuvo que avisarte nada.</li>
+          <li><strong>Calificados:</strong> charlas en las que la persona quiso reservar o visitar la quinta.</li>
+          <li><strong>Intervino el dueño:</strong> charlas en las que escribiste a mano y el bot se pausó.</li>
+          <li><strong>Plata cotizada:</strong> lo último que cotizó el bot en cada charla que pidió reservar.</li>
+          <li><strong>Confirmadas:</strong> las reservas que marcaste como "Confirmada" en Avisos.</li>
+          <li><strong>Por anuncio:</strong> de qué anuncio de Meta vino cada charla. Las que no vinieron de un anuncio van en "Sin anuncio".</li>
+        </ul>
+      </details>
+      </section>
+
+      <!-- MI ALOJAMIENTO -->
+      <section id="tab-alojamiento" class="hidden">
+        <div class="tope">
+          <div><h1>Mi alojamiento</h1><p>Lo que sabe el asistente de tu casa. Lo que no esté acá, no lo afirma. Al guardar, lo usa desde el próximo mensaje.</p></div>
+        </div>
+        <form id="alojForm" class="aloj" autocomplete="off" novalidate>
         <section class="aloj__card">
-          <h2>💲 Precios por día</h2>
+          <h2>Precios por día</h2>
           <p class="hint">Por la casa entera.</p>
           <div class="campos">
             <label class="campo" data-solo-semana-finde>Lunes a viernes
@@ -273,7 +515,7 @@
         </section>
 
         <section class="aloj__card">
-          <h2>👥 Capacidad</h2>
+          <h2>Capacidad</h2>
           <p class="hint">Bebés incluidos en los máximos. Pasado lo incluido se cobra el adicional por persona.</p>
           <div class="campos">
             <label class="campo" data-solo-dia>Incluidas para pasar el día
@@ -288,7 +530,7 @@
         </section>
 
         <section class="aloj__card">
-          <h2>🕙 Horarios</h2>
+          <h2>Horarios</h2>
           <div class="campos">
             <label class="campo">Ingreso desde las (hora)
               <input type="number" inputmode="numeric" min="0" max="23" data-campo="horario.entrada" data-tipo="entero" /></label>
@@ -298,7 +540,7 @@
         </section>
 
         <section class="aloj__card">
-          <h2>📋 La casa y sus reglas</h2>
+          <h2>La casa y sus reglas</h2>
           <p class="hint">Escribilo como se lo dirías a un huésped. Lo que no esté acá, el bot no lo afirma.</p>
           <div class="campos">
             <label class="campo campo--ancho">Qué tiene la casa <small>Un renglón por cosa.</small>
@@ -317,14 +559,14 @@
         </section>
 
         <section class="aloj__card">
-          <h2>❓ Preguntas frecuentes</h2>
+          <h2>Preguntas frecuentes</h2>
           <p class="hint">Lo que la gente pregunta seguido y cómo querés que conteste el bot.</p>
           <div id="alojFaqList"></div>
           <button type="button" id="alojFaqAdd" class="btn btn--ghost btn--sm" style="margin-top:0.8rem">+ Agregar pregunta</button>
         </section>
 
         <section class="aloj__card">
-          <h2>🎉 Feriados</h2>
+          <h2>Feriados</h2>
           <p class="hint" id="alojFerInfo"></p>
           <div id="alojFeriados" class="feriados"></div>
           <div class="fila-add">
@@ -332,43 +574,33 @@
             <input type="text" id="alojFerNombre" maxlength="80" placeholder="Nombre (ej.: Puente turístico)" />
             <button type="button" id="alojFerAdd" class="btn btn--ghost btn--sm">+ Agregar</button>
           </div>
-          <button type="button" id="alojFerRefresh" class="btn btn--ghost btn--sm" style="margin-top:0.8rem">🔄 Buscar feriados nuevos ahora</button>
+          <button type="button" id="alojFerRefresh" class="btn btn--ghost btn--sm" style="margin-top:0.8rem">Buscar feriados nuevos ahora</button>
         </section>
 
         <div class="guardar">
-          <button type="button" id="alojSave" class="btn btn--primary" disabled>💾 Guardar cambios</button>
+          <button type="button" id="alojSave" class="btn btn--primary" disabled>Guardar cambios</button>
           <div id="alojMsg" class="msg"></div>
         </div>
       </form>
-    </div>
+      </section>
 
-    <div id="tab-resumen" class="hidden">
-      <div class="resumen__bar">
-        <label for="resumenMes" class="resumen__label">Mes</label>
-        <select id="resumenMes" class="resumen__mes"></select>
-        <a id="resumenCsv" class="btn btn--ghost btn--sm" href="/api/admin/resumen.csv" download>⬇ Bajar CSV</a>
-      </div>
-      <div id="resumenBody"><p class="vacio">Cargando…</p></div>
-      <details class="resumen__ayuda">
-        <summary>¿Qué cuenta cada número?</summary>
-        <ul>
-          <li><strong>Conversaciones:</strong> charlas en las que el cliente escribió al menos una vez en el mes.</li>
-          <li><strong>Fuera de horario:</strong> charlas con algún mensaje del cliente entre las 22 y las 8. Las atendió el bot mientras dormías.</li>
-          <li><strong>Curiosos:</strong> charlas del mes en las que el bot no tuvo que avisarte nada.</li>
-          <li><strong>Calificados:</strong> charlas en las que la persona quiso reservar o visitar la quinta.</li>
-          <li><strong>Intervino el dueño:</strong> charlas en las que escribiste a mano y el bot se pausó.</li>
-          <li><strong>Plata cotizada:</strong> lo último que cotizó el bot en cada charla que pidió reservar.</li>
-          <li><strong>Confirmadas:</strong> las reservas que marcaste como "Confirmada" en Avisos.</li>
-          <li><strong>Por anuncio:</strong> de qué anuncio de Meta vino cada charla. Las que no vinieron de un anuncio van en "Sin anuncio".</li>
-        </ul>
-      </details>
-    </div>
-  </section>
+      <!-- MÁS (celular) -->
+      <section id="tab-mas" class="hidden">
+        <div class="tope"><div><h1>Más</h1></div></div>
+        <div class="mas">
+          <button type="button" class="mas__item" data-ir="resumen"><svg class="i"><use href="#i-chart"/></svg>Resumen del mes</button>
+          <button type="button" class="mas__item" data-ir="alojamiento"><svg class="i"><use href="#i-home"/></svg>Mi alojamiento</button>
+          <a href="/api/admin/copia" class="mas__item" download><svg class="i"><use href="#i-down"/></svg>Descargar copia de datos</a>
+          <button type="button" class="mas__item" data-salir><svg class="i"><use href="#i-out"/></svg>Cerrar sesión</button>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- Guardar la respuesta de un aviso como pregunta frecuente -->
   <div id="faqDialog" class="dlg" hidden>
     <div class="dlg__box" role="dialog" aria-modal="true" aria-labelledby="faqDlgTitulo">
-      <h2 id="faqDlgTitulo">❓ Guardar en preguntas frecuentes</h2>
+      <h2 id="faqDlgTitulo">Guardar en preguntas frecuentes</h2>
       <p class="hint" style="text-align:left;margin:0">Así el bot la contesta solo la próxima vez.</p>
       <label class="campo">Pregunta <textarea id="faqDlgPreg" rows="2" maxlength="300"></textarea></label>
       <label class="campo">Tu respuesta <textarea id="faqDlgResp" rows="4" maxlength="1000"></textarea></label>
@@ -383,6 +615,7 @@
   <script src="admin-chats.js"></script>
   <script src="admin-alojamiento.js"></script>
   <script src="admin-resumen.js"></script>
+  <script src="admin-hoy.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

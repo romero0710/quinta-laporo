@@ -1,4 +1,4 @@
-// Panel admin — Quinta La Poro
+// Panel admin (diseño Fogón): ingreso, calendario y navegación entre secciones.
 (function () {
   const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   const DOW = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
@@ -10,7 +10,7 @@
   const loginMsg = document.getElementById("loginMsg");
   const calEl = document.getElementById("calendar");
   const saveBtn = document.getElementById("saveBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
+  const calFindes = document.getElementById("calFindes");
   const saveMsg = document.getElementById("saveMsg");
   const counter = document.getElementById("counter");
 
@@ -84,7 +84,8 @@
       if (occupied.has(key)) cls.push("cal__day--busy");
       if (key < today) cls.push("cal__day--past");
       if (key === today) cls.push("cal__day--today");
-      html += `<div class="${cls.join(" ")}" data-key="${key}">${d}</div>`;
+      const libre = !occupied.has(key);
+      html += `<button type="button" class="${cls.join(" ")}" data-key="${key}" aria-pressed="${!libre}" aria-label="${d} de ${MONTHS[viewMonth].toLowerCase()}: ${libre ? "libre" : "ocupado"}">${d}</button>`;
     }
     html += `</div></div>`;
     calEl.innerHTML = html;
@@ -102,20 +103,32 @@
       updateCounter();
     }));
     updateCounter();
+    window.QLPHoy.pintarFindes(calFindes, occupied, 6);
   }
 
-  // Pestañas: Disponibilidad, Conversaciones, Avisos y Resumen del mes
+  // Secciones del menú. En el celular, Resumen y Mi alojamiento van dentro de "Más".
+  const SECCIONES = ["hoy", "disponibilidad", "conversaciones", "avisos", "resumen", "alojamiento", "mas"];
+  const EN_MAS = ["resumen", "alojamiento"];
   const tabs = document.querySelectorAll("[data-tab]");
   function mostrarTab(nombre) {
-    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === nombre)));
-    for (const t of ["disponibilidad", "conversaciones", "avisos", "resumen", "alojamiento"]) {
+    if (!SECCIONES.includes(nombre)) nombre = "hoy";
+    const enCelular = matchMedia("(max-width: 760px)").matches;
+    tabs.forEach((t) => {
+      const activa = t.dataset.tab === nombre || (enCelular && t.dataset.tab === "mas" && EN_MAS.includes(nombre));
+      if (activa) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    });
+    for (const t of SECCIONES) {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== nombre);
     }
+    if (location.hash !== "#" + nombre) history.replaceState(null, "", "#" + nombre);
+    window.scrollTo(0, 0);
     window.QLPChats.refrescar(nombre);
+    if (nombre === "hoy") window.QLPHoy.cargar();
     if (nombre === "resumen") window.QLPResumen.cargar();
     if (nombre === "alojamiento") window.QLPAlojamiento.cargar();
   }
   tabs.forEach((t) => t.addEventListener("click", () => mostrarTab(t.dataset.tab)));
+  document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => mostrarTab(b.dataset.ir)));
 
   function salir() {
     window.QLPChats.detener();
@@ -133,6 +146,11 @@
     },
   });
 
+  window.QLPHoy.iniciar({
+    ir: mostrarTab,
+    abrirChat: (id) => { mostrarTab("conversaciones"); window.QLPChats.abrir(id); },
+  });
+
   window.QLPChats.iniciar({
     mostrarTab,
     onUnauthorized: () => {
@@ -148,14 +166,14 @@
     await loadOccupied();
     render();
     window.QLPChats.cargarAvisos(); // para el contador de reservas pendientes
+    cargarSalud();
     // El link del mail de aviso trae #chat=<id>: abre esa conversación directo.
     const chat = new URLSearchParams(location.hash.slice(1)).get("chat");
     if (chat) {
-      history.replaceState(null, "", location.pathname);
       mostrarTab("conversaciones");
       window.QLPChats.abrir(chat);
     } else {
-      mostrarTab("disponibilidad");
+      mostrarTab(location.hash.slice(1) || "hoy");
     }
   }
 
@@ -179,11 +197,24 @@
   });
   passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") loginBtn.click(); });
 
+  // Estado del asistente en el menú: el mismo chequeo que usa el monitor externo.
+  async function cargarSalud() {
+    const el = document.getElementById("saludBot");
+    try {
+      const res = await fetch("/api/salud", { cache: "no-store" });
+      el.dataset.salud = res.ok ? "ok" : "mal";
+      el.textContent = res.ok ? "Asistente activo" : "Asistente con problemas";
+    } catch (e) {
+      el.dataset.salud = "";
+      el.textContent = "Asistente";
+    }
+  }
+
   saveBtn.addEventListener("click", save);
-  logoutBtn.addEventListener("click", async () => {
+  document.querySelectorAll("[data-salir]").forEach((b) => b.addEventListener("click", async () => {
     await fetch("/api/logout", { method: "POST" }).catch(() => {});
     salir();
-  });
+  }));
 
   // Si ya hay una sesión abierta (cookie del servidor), entra directo. La contraseña nunca se guarda en el navegador.
   sessionStorage.removeItem("quinta_admin_pass"); // la guardaba la versión anterior del panel

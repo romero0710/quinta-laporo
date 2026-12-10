@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 });
 
 // El panel muestra charlas de clientes: solo scripts propios, sin poder meterlo en un iframe y sin cache.
-app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js"], (req, res, next) => {
+app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js"], (req, res, next) => {
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; " +
@@ -53,17 +53,16 @@ const CLIENTE = require("./lib/cliente");
 const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
 app.get("/admin.html", (req, res) => {
   const html = fs.readFileSync(path.join(__dirname, "public", "admin.html"), "utf8");
-  // Si el cliente tiene paleta propia (clientes/<id>/public/tema.css), el panel también la usa.
-  const tema = CLIENTE.id !== "laporo" && fs.existsSync(path.join(publicCliente, "tema.css"))
-    ? '<link rel="stylesheet" href="tema.css" />\n' : "";
-  res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre).replace("</head>", tema + "</head>"));
+  // El panel lleva la marca Fogón igual para todos los clientes (no usa la paleta de la web del cliente).
+  const dueno = String(CLIENTE.dueno || "").replace(/[^\p{L}\p{N} .'-]/gu, "");
+  res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre).replace("{{DUENO}}", dueno));
 });
 if (CLIENTE.id === "laporo") {
   app.use(express.static(path.join(__dirname, "public")));
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
   else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---
