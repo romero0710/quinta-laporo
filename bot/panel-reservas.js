@@ -62,6 +62,10 @@ function crearReservasRouter(requiereSesion, { leerManuales }) {
       if (!("canal" in datos)) datos.canal = aviso.canal || "";
       if (!("notas" in datos)) datos.notas = aviso.resumen || "";
       if (!("total" in datos) && aviso.monto) datos.total = aviso.monto;
+      if (!("telefono" in datos) && aviso.contacto) datos.telefono = aviso.contacto;
+      // Fechas y personas de lo que cotizó el asistente en esa charla (o del resumen del aviso).
+      const conv = agente.leerConversacion(aviso.waId);
+      for (const [k, v] of Object.entries(reservas.datosDeAviso(aviso, conv && conv.cotizacion))) if (!(k in datos)) datos[k] = v;
     }
     responder(res, reservas.crear(datos, vinculo));
   });
