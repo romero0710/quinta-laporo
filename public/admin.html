@@ -97,16 +97,6 @@
     .tope__acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     /* ===== Hoy ===== */
-    .vistazo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
-    .vistazo__item { display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-    .vistazo__item:hover { border-color: var(--f-ink); }
-    .vistazo__item span { font-size: 14px; color: var(--f-mute); }
-    .vistazo__item b { font: 700 34px/1.05 var(--font-title); letter-spacing: -0.02em; }
-    .vistazo__item b.palabra { font-size: 26px; padding: 4px 0 3px; }
-    .vistazo__item small { font-size: 13px; color: var(--f-mute); overflow-wrap: anywhere; }
-    .vistazo__item--alerta { background: var(--f-ink); border-color: var(--f-ink); color: #fff; }
-    .vistazo__item--alerta span, .vistazo__item--alerta small { color: #c4c4be; }
-    .vistazo__item--alerta b { color: var(--f-lime); }
     .hoy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
     .pila { display: grid; gap: 14px; }
     .card__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -270,8 +260,96 @@
     .mas { display: grid; gap: 8px; }
     .mas__item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 52px; background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r); font: 500 15px var(--font-body); text-decoration: none; color: var(--f-ink); cursor: pointer; text-align: left; width: 100%; }
 
+
+    /* ===== Reservas ===== */
+    .tag--info { background: var(--f-blue-soft); color: var(--f-blue); }
+    .tag--ink { background: var(--f-ink); color: var(--f-lime); }
+    .etapas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .etapa { display: grid; text-align: left; padding: 12px 14px; border-radius: var(--f-r); border: 1.5px solid var(--f-line); background: var(--f-surface); font-family: inherit; cursor: pointer; }
+    .etapa b { font: 700 26px/1.1 var(--font-title); }
+    .etapa span { font-size: 13px; color: var(--f-mute); line-height: 1.3; }
+    .etapa:hover, .etapa[aria-pressed="true"] { border-color: var(--f-ink); }
+    .etapa[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--f-ink); }
+    .reservas { display: grid; gap: 10px; }
+    .reserva { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 16px 18px; }
+    .reserva__l1 { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+    .reserva__l1 b { font-size: 16px; }
+    .reserva__l2, .reserva__l3 { font-size: 13px; color: var(--f-mute); margin-top: 2px; }
+    .reserva__l3 b { color: var(--f-ink); font-weight: 600; }
+    .reserva__l3 b.rojo, .rojo { color: var(--f-warn); font-weight: 600; }
+    .reserva__acc { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .ficha { border: 0; border-radius: var(--f-r-lg); padding: 0; width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 24px); color: var(--f-ink); background: var(--f-surface); }
+    .ficha[open] { display: flex; flex-direction: column; }
+    .ficha::backdrop { background: rgba(23, 23, 23, 0.5); }
+    .ficha__cuerpo { overflow-y: auto; padding: 20px 22px; display: grid; grid-auto-rows: max-content; gap: 18px; }
+    .ficha__cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .ficha__cab .hint { margin-top: 6px; }
+    .ficha__cancelada { background: var(--f-warn-soft); color: var(--f-warn); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 500; }
+    .pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pasos li { font-size: 12px; font-weight: 500; color: var(--f-mute); padding-top: 8px; border-top: 4px solid var(--f-line); line-height: 1.3; }
+    .pasos li.hecho { border-color: var(--f-ink); color: var(--f-ink); }
+    .pasos li.actual { border-color: var(--f-lime); color: var(--f-ink); font-weight: 700; }
+    .ficha__grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .ficha fieldset { border: 1px solid var(--f-line); border-radius: var(--f-r); padding: 14px; margin: 0; display: grid; gap: 12px; align-content: start; }
+    .ficha legend { font-weight: 600; padding: 0 6px; font-size: 14px; }
+    .ficha input:not([type="checkbox"]):not([type="file"]), .ficha select, .ficha textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--f-line); border-radius: 12px; font: 16px var(--font-body); background: #fff; }
+    .ficha textarea { resize: vertical; line-height: 1.5; }
+    .ficha input:focus, .ficha select:focus, .ficha textarea:focus { outline: none; border-color: var(--f-ink); }
+    .ficha .plata input:not([type="checkbox"]):not([type="file"]) { padding-left: 26px; }
+    .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .chk input { width: 20px; height: 20px; accent-color: var(--f-ink); margin: 0; }
+    .saldo { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--f-soft); border-radius: 12px; font-size: 14px; }
+    .comprobantes { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .comprobante { display: grid; gap: 4px; justify-items: center; }
+    .comprobante a { display: grid; place-items: center; width: 96px; height: 124px; border-radius: 10px; border: 1px solid var(--f-line); background: var(--f-soft); overflow: hidden; }
+    .comprobante img { width: 100%; height: 100%; object-fit: cover; }
+    .comprobante__pdf { font-weight: 700; color: var(--f-mute); }
+    .subir { position: relative; overflow: hidden; }
+    .subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .ficha__pie { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--f-line); }
+    .ficha__pie .izq { margin-right: auto; }
+    .fogon .btn--texto { border-color: transparent; background: transparent; }
+    .fogon .btn--peligro { border-color: var(--f-warn); color: var(--f-warn); background: #fff; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--f-ink); color: #fff; padding: 12px 18px; border-radius: 16px; font-size: 14px; z-index: 60; max-width: calc(100vw - 32px); width: max-content; }
+    .toast--error { background: var(--f-warn); }
+    .toast[popover] { inset: auto auto 24px 50%; margin: 0; border: 0; }
+    /* Calendario con reservas */
+    .fogon .cal__day em { font-style: normal; font-size: 11px; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--f-lime); }
+    .fogon .cal__day { flex-direction: column; gap: 2px; }
+    .fogon .cal__day--manual { background: repeating-linear-gradient(135deg, var(--f-busy) 0 6px, #e2e2de 6px 12px); border-color: transparent; color: #6b6b66; }
+    .fogon .cal__day--sena { background: var(--f-amb-soft); border: 1.5px dashed #c99a2e; color: var(--f-amb); }
+    .fogon .cal__day--sena em { color: var(--f-amb); }
+    .fogon .dot--sena { background: var(--f-amb-soft); border: 1.5px dashed #c99a2e; }
+    .fogon .dot--manual { background: repeating-linear-gradient(135deg, var(--f-busy) 0 3px, #dadad5 3px 6px); }
+    .seccion { font-size: 22px; margin: 34px 0 14px; }
+    .medidor { height: 10px; border-radius: 999px; background: #333; margin-top: 12px; overflow: hidden; }
+    .medidor i { display: block; height: 100%; background: var(--f-lime); border-radius: inherit; }
+    .tabla-wrap--plana { border: 0; border-radius: 0; margin-top: 8px; }
+    .tabla-wrap--plana .tabla { min-width: 0; }
+    .tabla-wrap--plana .tabla th, .tabla-wrap--plana .tabla td { padding: 12px 8px; white-space: nowrap; }
+    .tabla-wrap--plana .tabla th:first-child, .tabla-wrap--plana .tabla td:first-child { padding-left: 0; white-space: normal; }
+    .tabla-wrap--plana .tabla th:last-child, .tabla-wrap--plana .tabla td:last-child { padding-right: 0; }
+    @media (max-width: 760px) { .ficha { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .ficha__cuerpo { flex: 1; } .ficha__pie { padding-bottom: max(12px, env(safe-area-inset-bottom)); } .ficha__pie .izq { flex-basis: 100%; text-align: left; } .ficha__pie .btn:not(.izq) { flex: 1; } }
+    .dos .card .hint { margin-top: 4px; }
+    .dia--txt { font-size: 13px; width: auto; min-width: 60px; padding: 0 6px; }
+    .dia--hoy { background: var(--f-lime); }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .tabla tfoot td { font-weight: 700; border-top: 1.5px solid var(--f-ink); border-bottom: 0; }
+    @media (max-width: 1000px) { .etapas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dos { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 700px) {
+      .reserva { grid-template-columns: auto minmax(0, 1fr); }
+      .reserva__acc { grid-column: 1 / -1; justify-content: flex-start; }
+      .ficha__grilla { grid-template-columns: minmax(0, 1fr); }
+      .ficha__cuerpo { padding: 18px 16px; }
+      .ficha__pie { padding: 12px 16px; }
+      .kpis { grid-template-columns: minmax(0, 1fr); }
+      .fogon .cal__day em { display: none; }
+      .toast, .toast[popover] { bottom: 88px; }
+    }
+    @media (max-width: 420px) { .etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 1000px) {
-      .vistazo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hoy, .cal-wrap { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 900px) {
@@ -296,7 +374,6 @@
       .movil-tope { display: flex !important; }
       .chats { height: calc(100vh - 230px); }
       .burbuja { max-width: 88%; }
-      .vistazo__item b { font-size: 28px; }
       .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat { padding: 14px; }
       .stat__valor { font-size: 22px; }
@@ -311,7 +388,6 @@
       .guardar { bottom: 84px; }
       .fogon .cal__day { padding: 5px 6px; font-size: 13px; aspect-ratio: 1; }
     }
-    @media (max-width: 420px) { .vistazo__item b.palabra { font-size: 22px; } }
     .movil-tope { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--f-ink); color: #d6d6d0; margin: 0 -16px 18px; padding: 12px 16px; font-size: 13px; }
     .movil-tope .side__marca { display: flex; margin: 0; font-size: 18px; }
   </style>
@@ -321,6 +397,9 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-fogon" viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10.2A4.8 4.8 0 0 1 12 17.5a4.8 4.8 0 0 1-4.8-4.8c0-2 1-3.4 2.2-4.6.2 1.6 1 2.6 2 3 0-3 .2-5.4.6-8.6z"/><path d="M4 21h16"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
@@ -350,11 +429,12 @@
       <nav class="menu" aria-label="Secciones del panel">
         <button type="button" class="menu__item" data-tab="hoy" data-movil><svg class="i"><use href="#i-sun"/></svg><span>Hoy</span></button>
         <p class="menu__h">Reservas</p>
-        <button type="button" class="menu__item" data-tab="disponibilidad" data-movil><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span></button>
+        <button type="button" class="menu__item" data-tab="reservas" data-movil><svg class="i"><use href="#i-key"/></svg><span>Reservas</span><span id="reservasBadge" class="badge" hidden></span></button>
+        <button type="button" class="menu__item" data-tab="disponibilidad"><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span></button>
         <button type="button" class="menu__item" data-tab="conversaciones" data-movil><svg class="i"><use href="#i-chat"/></svg><span class="menu__largo">Conversaciones</span><span class="menu__corto">Chats</span></button>
         <button type="button" class="menu__item" data-tab="avisos" data-movil><svg class="i"><use href="#i-bell"/></svg><span>Avisos</span><span id="avisosBadge" class="badge" hidden></span></button>
         <p class="menu__h">Negocio</p>
-        <button type="button" class="menu__item" data-tab="resumen"><svg class="i"><use href="#i-chart"/></svg><span>Resumen del mes</span></button>
+        <button type="button" class="menu__item" data-tab="resumen"><svg class="i"><use href="#i-cash"/></svg><span>Ingresos y resumen</span></button>
         <p class="menu__h">Asistente</p>
         <button type="button" class="menu__item" data-tab="alojamiento"><svg class="i"><use href="#i-home"/></svg><span>Mi alojamiento</span></button>
         <button type="button" class="menu__item menu__item--mas" data-tab="mas" data-movil><svg class="i"><use href="#i-more"/></svg><span>Más</span></button>
@@ -373,47 +453,72 @@
         <div class="tope">
           <div><h1 id="hoySaludo">Hola</h1><p id="hoyFecha"></p></div>
         </div>
-        <div id="hoyVistazo" class="vistazo"></div>
         <div class="hoy">
-          <div class="card">
-            <div class="card__cab"><h2>Para mirar</h2><button type="button" class="lnk" data-ir="avisos">Ver avisos</button></div>
-            <p class="hint">Pedidos de reserva sin confirmar y lo que el asistente te pasó en los últimos 3 días.</p>
-            <div id="hoyAvisos"><p class="vacio">Cargando…</p></div>
+          <div class="pila">
+            <div class="card">
+              <div class="card__cab"><h2>Avisos sin responder</h2><button type="button" class="lnk" data-ir="avisos">Ver avisos</button></div>
+              <div id="hoyAvisos"><p class="vacio">Cargando…</p></div>
+            </div>
+            <div class="card">
+              <div class="card__cab"><h2>Entran y salen esta semana</h2><button type="button" class="lnk" data-ir="disponibilidad">Ver calendario</button></div>
+              <div id="hoySemana"><p class="vacio">Cargando…</p></div>
+            </div>
           </div>
           <div class="pila">
             <div class="card">
-              <div class="card__cab"><h2>Próximos fines de semana</h2><button type="button" class="lnk" data-ir="disponibilidad">Ver calendario</button></div>
-              <div id="hoyFindes"><p class="vacio">Cargando…</p></div>
+              <div class="card__cab"><h2>Este fin de semana</h2><button type="button" class="lnk" data-ir="disponibilidad">Ver calendario</button></div>
+              <div id="hoyFinde"><p class="vacio">Cargando…</p></div>
             </div>
             <div class="card">
-              <div class="card__cab"><h2>Últimas charlas</h2><button type="button" class="lnk" data-ir="conversaciones">Ver todas</button></div>
-              <div id="hoyCharlas"><p class="vacio">Cargando…</p></div>
+              <div class="card__cab"><h2>Señas por vencer</h2><button type="button" class="lnk" data-ir="reservas">Ver reservas</button></div>
+              <div id="hoySenas"><p class="vacio">Cargando…</p></div>
+            </div>
+            <div class="card" id="hoyDepCard" hidden>
+              <h2>Depósitos para devolver</h2>
+              <div id="hoyDep"></div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- RESERVAS -->
+      <section id="tab-reservas" class="hidden">
+        <div class="tope">
+          <div><h1>Reservas</h1><p>Cada reserva avanza por etapas, desde el pedido hasta la devolución del depósito. Al confirmarla, las fechas se bloquean solas en el calendario, la web y el asistente.</p></div>
+          <div class="tope__acciones"><button type="button" class="btn btn--primary" id="resNueva"><svg class="i"><use href="#i-plus"/></svg>Nueva reserva</button></div>
+        </div>
+        <div class="etapas" id="resEtapas"></div>
+        <div class="filtros" role="group" aria-label="Filtrar reservas">
+          <button type="button" class="filtro" data-res-filtro="activas" aria-pressed="true">Activas</button>
+          <button type="button" class="filtro" data-res-filtro="todas" aria-pressed="false">Todas</button>
+          <button type="button" class="filtro" data-res-filtro="cancelada" aria-pressed="false">Canceladas</button>
+        </div>
+        <div class="reservas" id="resLista"><p class="vacio">Cargando…</p></div>
+      </section>
+
       <!-- CALENDARIO -->
       <section id="tab-disponibilidad" class="hidden">
         <div class="tope">
-          <div><h1>Calendario</h1><p>Tocá un día para marcarlo ocupado y tocalo de nuevo para liberarlo. Al guardar, la web y el asistente lo usan al instante.</p></div>
+          <div><h1>Calendario</h1><p>Las reservas confirmadas se bloquean solas. Tocá un día libre para bloquearlo vos (uso propio, arreglos) o una reserva para abrir su ficha. La web y el asistente usan este calendario.</p></div>
         </div>
         <div class="cal-wrap">
           <div class="card">
             <div id="calendar" class="calendar"></div>
             <div class="calendar__legend">
               <span><i class="dot dot--free"></i> Libre</span>
-              <span><i class="dot dot--busy"></i> Ocupado</span>
+              <span><i class="dot dot--busy"></i> Reservado</span>
+              <span><i class="dot dot--sena"></i> Esperando seña</span>
+              <span><i class="dot dot--manual"></i> Bloqueado por vos</span>
             </div>
             <div class="guardar-cal">
               <button type="button" id="saveBtn" class="btn btn--primary">Guardar cambios</button>
-              <span class="contador" id="counter">0 días ocupados</span>
+              <span class="contador" id="counter"></span>
               <div id="saveMsg" class="msg" role="status" style="margin:0"></div>
             </div>
           </div>
           <div class="card">
-            <h2>Próximos fines de semana</h2>
-            <div id="calFindes"></div>
+            <h2>Próximas estadías</h2>
+            <div id="calEstadias"></div>
           </div>
         </div>
       </section>
@@ -467,13 +572,15 @@
       <!-- RESUMEN -->
       <section id="tab-resumen" class="hidden">
         <div class="tope">
-          <div><h1>Resumen del mes</h1><p>Cuánto trabajó el asistente y cuántas reservas salieron, por canal y por anuncio.</p></div>
+          <div><h1>Ingresos y resumen</h1><p>Lo cobrado de verdad, no lo cotizado, y cómo trabajó el asistente en el mes. Los ingresos salen de las señas, saldos y depósitos que registrás en Reservas.</p></div>
           <div class="tope__acciones">
         <label for="resumenMes" class="hint">Mes</label>
         <select id="resumenMes" class="resumen__mes"></select>
         <a id="resumenCsv" class="btn btn--ghost btn--sm" href="/api/admin/resumen.csv" download>Bajar CSV</a>
       </div>
         </div>
+        <div id="ingresosBody"></div>
+        <h2 class="seccion">Cómo trabajó el asistente</h2>
         <div id="resumenBody"><p class="vacio">Cargando…</p></div>
       <details class="resumen__ayuda">
         <summary>¿Qué cuenta cada número?</summary>
@@ -588,7 +695,8 @@
       <section id="tab-mas" class="hidden">
         <div class="tope"><div><h1>Más</h1></div></div>
         <div class="mas">
-          <button type="button" class="mas__item" data-ir="resumen"><svg class="i"><use href="#i-chart"/></svg>Resumen del mes</button>
+          <button type="button" class="mas__item" data-ir="disponibilidad"><svg class="i"><use href="#i-cal"/></svg>Calendario</button>
+          <button type="button" class="mas__item" data-ir="resumen"><svg class="i"><use href="#i-cash"/></svg>Ingresos y resumen</button>
           <button type="button" class="mas__item" data-ir="alojamiento"><svg class="i"><use href="#i-home"/></svg>Mi alojamiento</button>
           <a href="/api/admin/copia" class="mas__item" download><svg class="i"><use href="#i-down"/></svg>Descargar copia de datos</a>
           <button type="button" class="mas__item" data-salir><svg class="i"><use href="#i-out"/></svg>Cerrar sesión</button>
@@ -612,6 +720,10 @@
     </div>
   </div>
 
+  <dialog id="ficha" class="ficha" aria-label="Ficha de la reserva"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="admin-reservas.js"></script>
   <script src="admin-chats.js"></script>
   <script src="admin-alojamiento.js"></script>
   <script src="admin-resumen.js"></script>

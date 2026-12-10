@@ -5,6 +5,7 @@
   const bodyEl = $("resumenBody");
   const mesEl = $("resumenMes");
   const csvEl = $("resumenCsv");
+  const ingresosEl = $("ingresosBody");
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
   let mesElegido = "";
@@ -122,6 +123,75 @@
     bodyEl.replaceChildren(comparacion, cuadros, avisos, titulo, wrap, nota);
   }
 
+  // Ingresos del mes: sale de las reservas (señas y saldos cobrados), no de lo que cotizó el bot.
+  const MES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const fd = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} ${MES_C[m - 1]}`; };
+  function tabla(columnas, filas, total) {
+    const t = el("table", "tabla");
+    const th = el("tr");
+    for (const c of columnas) th.append(el("th", null, c));
+    const thead = el("thead");
+    thead.append(th);
+    const tb = el("tbody");
+    for (const f of filas) {
+      const tr = el("tr");
+      f.forEach((v, i) => {
+        const td = el("td", null, v);
+        if (i) td.dataset.label = columnas[i];
+        tr.append(td);
+      });
+      tb.append(tr);
+    }
+    t.append(thead, tb);
+    if (total !== undefined) {
+      const tf = el("tfoot");
+      const tr = el("tr");
+      tr.append(el("td", null, "Total"));
+      for (let i = 1; i < columnas.length - 1; i++) tr.append(el("td"));
+      const td = el("td", null, plata(total));
+      td.dataset.label = columnas[columnas.length - 1];
+      tr.append(td);
+      tf.append(tr);
+      t.append(tf);
+    }
+    return t;
+  }
+  function tarjetaTabla(titulo, ayuda, contenido) {
+    const c = el("div", "card");
+    c.append(el("h2", null, titulo), el("p", "hint", ayuda));
+    const w = el("div", "tabla-wrap tabla-wrap--plana");
+    w.append(contenido);
+    c.append(w);
+    return c;
+  }
+  function pintarIngresos(i) {
+    const cuadros = el("div", "kpis");
+    const pct = i.cobrado + i.falta_cobrar ? Math.round((i.cobrado / (i.cobrado + i.falta_cobrar)) * 100) : 0;
+    const heroe = stat(`Entró en ${nombreMes(i.mes).split(" ")[0]}`, i.cobrado, { esPlata: true, destacado: true,
+      detalle: `${i.entradas.length} pago${i.entradas.length === 1 ? "" : "s"} entre señas y saldos${i.falta_cobrar ? ` · ${pct}% de lo del mes` : ""}` });
+    const medidor = el("div", "medidor");
+    const barra = el("i");
+    barra.style.width = pct + "%";
+    medidor.append(barra);
+    if (i.cobrado + i.falta_cobrar) heroe.append(medidor);
+    cuadros.append(
+      heroe,
+      stat("Falta cobrar", i.falta_cobrar, { esPlata: true,
+        detalle: `saldos de ${i.falta.length} estadía${i.falta.length === 1 ? "" : "s"} del mes` + (i.senas_esperando_n ? ` · y ${plata(i.senas_esperando)} en ${i.senas_esperando_n} seña${i.senas_esperando_n === 1 ? "" : "s"} que esperás` : "") }),
+      stat("Depósitos en tu poder", i.depositos_en_poder, { esPlata: true, detalle: "se devuelven, no son ingreso" }),
+    );
+    const dos = el("div", "dos");
+    dos.append(
+      tarjetaTabla("Lo que entró", "Señas y saldos cobrados en el mes. Los depósitos no cuentan.",
+        i.entradas.length ? tabla(["Huésped", "Fecha", "Concepto", "Monto"], i.entradas.map((e) => [e.nombre, fd(e.fecha), e.concepto, plata(e.monto)]), i.cobrado)
+          : el("p", "vacio", "Todavía no registraste pagos este mes.")),
+      tarjetaTabla("Falta cobrar", "Saldos de las estadías del mes, que se cobran al llegar.",
+        i.falta.length ? tabla(["Huésped", "Llega", "Saldo"], i.falta.map((e) => [e.nombre, fd(e.entrada), plata(e.monto)]), i.falta_cobrar)
+          : el("p", "vacio", "No falta cobrar nada este mes.")),
+    );
+    ingresosEl.replaceChildren(cuadros, dos);
+  }
+
   function pintarMeses(meses, actual) {
     const opciones = meses.map((m) => {
       const o = el("option", null, nombreMes(m).replace(/^./, (c) => c.toUpperCase()));
@@ -144,6 +214,9 @@
       pintarMeses(data.meses, mesElegido);
       csvEl.href = "/api/admin/resumen.csv?mes=" + encodeURIComponent(mesElegido);
       pintar(data);
+      const ing = await fetch("/api/admin/ingresos?mes=" + encodeURIComponent(mesElegido), { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+      if (ing && ing.ok) pintarIngresos(ing);
+      else ingresosEl.replaceChildren(el("p", "vacio", "No se pudieron cargar los ingresos."));
     } catch (e) {
       bodyEl.replaceChildren(el("p", "vacio", e.message));
     }

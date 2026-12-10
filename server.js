@@ -9,6 +9,8 @@ const { calcularDisponibilidad } = require("./lib/precios");
 const bot = require("./bot");
 const { crearPanelRouter } = require("./bot/panel");
 const { crearAlojamientoRouter } = require("./bot/panel-alojamiento");
+const { crearReservasRouter } = require("./bot/panel-reservas");
+const reservas = require("./lib/reservas");
 const { iniciarCopias } = require("./lib/copias");
 const feriados = require("./lib/feriados");
 
@@ -37,7 +39,7 @@ app.use((req, res, next) => {
 });
 
 // El panel muestra charlas de clientes: solo scripts propios, sin poder meterlo en un iframe y sin cache.
-app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js"], (req, res, next) => {
+app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/admin-reservas.js"], (req, res, next) => {
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; " +
@@ -62,11 +64,12 @@ if (CLIENTE.id === "laporo") {
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
   else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/admin-reservas.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---
-function readOccupied() {
+// Días bloqueados a mano desde el calendario del panel (uso propio, arreglos, reservas viejas).
+function readManuales() {
   try {
     const raw = fs.readFileSync(DATA_FILE, "utf8");
     const data = JSON.parse(raw);
@@ -74,6 +77,13 @@ function readOccupied() {
   } catch (e) {
     return [];
   }
+}
+
+// Lo que ven la web, el bot y el calendario público: lo bloqueado a mano más las reservas confirmadas.
+function readOccupied() {
+  const dias = new Set(readManuales());
+  for (const d of reservas.diasOcupados()) dias.add(d);
+  return [...dias].sort();
 }
 
 function writeOccupied(list) {
@@ -235,6 +245,8 @@ app.post("/api/logout", (req, res) => {
 app.use(crearPanelRouter(checkAuth));
 // --- Mi alojamiento: precios, capacidad, reglas, preguntas frecuentes y feriados que edita el dueño ---
 app.use(crearAlojamientoRouter(checkAuth));
+// --- Reservas: etapas, seña, saldo, depósito y comprobantes; las confirmadas bloquean el calendario ---
+app.use(crearReservasRouter(checkAuth, { leerManuales: readManuales }));
 
 app.post("/api/occupied", checkAuth, (req, res) => {
   const { occupied } = req.body || {};

@@ -196,7 +196,13 @@
   let ultimosAvisos = [];
 
   function pintarBadge() {
-    const n = ultimosAvisos.filter((a) => a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente").length;
+    // Pedidos de reserva que todavía nadie tocó: sin reserva en el panel, o con la reserva recién pedida.
+    const R = window.QLPReservas;
+    const n = ultimosAvisos.filter((a) => {
+      if (a.motivo !== "reservar" || (a.estado || "pendiente") !== "pendiente") return false;
+      const r = R && R.porAviso(a.id);
+      return !r || r.estado === "pide";
+    }).length;
     avisosBadge.hidden = !n;
     avisosBadge.textContent = n;
     avisosBadge.title = `${n} reserva${n === 1 ? "" : "s"} pendiente${n === 1 ? "" : "s"}`;
@@ -224,7 +230,18 @@
     if (a.monto) datos.append(el("span", "tag", "Cotizado " + plata(a.monto)));
     if (a.origen) datos.append(el("span", "tag tag--anuncio", textoOrigen(a.origen).replace("📣 ", "")));
     if (datos.childNodes.length) card.append(datos);
-    if (estado) {
+    const reserva = estado && window.QLPReservas ? window.QLPReservas.porAviso(a.id) : null;
+    if (reserva) {
+      // El estado lo lleva la reserva: desde acá se abre su ficha.
+      const fila = el("div", "aviso__estado");
+      const [etq, cls] = window.QLPReservas.etiqueta(reserva.estado);
+      fila.append(el("span", "aviso__estado-label", "Reserva:"), el("span", "tag " + cls, etq));
+      const abrirRes = el("button", "btn btn--sm" + (reserva.estado === "pide" ? " btn--lime" : ""), "Abrir reserva");
+      abrirRes.type = "button";
+      abrirRes.addEventListener("click", () => window.QLPReservas.abrir(reserva.id));
+      fila.append(abrirRes);
+      card.append(fila);
+    } else if (estado) {
       const fila = el("div", "aviso__estado");
       fila.setAttribute("role", "group");
       fila.setAttribute("aria-label", "Estado de la reserva");
@@ -236,6 +253,12 @@
         b.setAttribute("aria-pressed", String(valor === estado));
         b.addEventListener("click", () => { if (valor !== estado) marcarEstado(a, valor, card); });
         fila.append(b);
+      }
+      if (estado === "pendiente" && window.QLPReservas) {
+        const pasar = el("button", "btn btn--sm btn--lime", "Pasar a Reservas");
+        pasar.type = "button";
+        pasar.addEventListener("click", () => window.QLPReservas.nueva({}, a.id));
+        fila.append(pasar);
       }
       card.append(fila);
     }
@@ -314,6 +337,9 @@
     refrescar,
     abrir,
     cargarAvisos,
+    repintarAvisos() {
+      if (ultimosAvisos.length) pintarAvisos();
+    },
     detener() {
       clearInterval(timer);
       abierta = null;

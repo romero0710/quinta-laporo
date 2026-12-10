@@ -5,3 +5,6 @@ data/bot/
 data/copias/
 data/alojamiento.json
 data/feriados-auto.json
+data/reservas.json
+data/reservas.json.tmp
+data/comprobantes/

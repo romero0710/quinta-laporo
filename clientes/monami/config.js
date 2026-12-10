@@ -23,6 +23,8 @@ module.exports = {
   maxDia: 12,
   maxDias: 62,
   horario: { entrada: 9, salida: 20 }, // check-in de 9 a 10 h, check-out de 19 a 20 h
+  // Reservas del panel: seña del 50% y depósito de $300.000 en el check-in, se devuelve a las 48 h (prompt de Mon Ami).
+  reservas: { senaPorcentaje: 50, deposito: 300000, diasParaSena: 2, devolverDepositoHoras: 48 },
   // Finde largo de Carnaval 2027 (sábado 6 al martes 9 de febrero): solo completo, $350.000 por día = $1.400.000.
   paquetes: [{ nombre: "Carnaval", mes: 2, dia: 6, dias: 4, precio: 1400000 }],
   maxPaquete: 12,
