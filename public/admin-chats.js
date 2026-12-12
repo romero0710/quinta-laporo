@@ -271,7 +271,7 @@
     const estado = a.motivo === "reservar" ? a.estado || "pendiente" : null;
     const card = el("div", "aviso" + (estado ? " aviso--" + estado : ""));
     const top = el("div", "aviso__top");
-    top.append(el("span", null, `${a.motivo} · ${a.nombre || "Sin nombre"} por ${a.canal}`), el("time", null, fecha(a.fecha)));
+    top.append(el("span", null, `${a.motivo} · ${a.nombre || "Cliente de " + a.canal} por ${a.canal}`), el("time", null, fecha(a.fecha)));
     card.append(top, el("p", null, a.resumen));
     const datos = el("div", "aviso__datos");
     if (a.monto) datos.append(el("span", "tag", "Cotizado " + plata(a.monto)));

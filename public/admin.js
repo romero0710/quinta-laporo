@@ -183,12 +183,19 @@
     window.scrollTo(0, 0);
     window.QLPChats.refrescar(nombre);
     if (nombre === "hoy") window.QLPHoy.cargar();
-    if (nombre === "reservas") window.QLPReservas.cargar();
+    // Las reservas que crea el asistente mientras el panel está abierto: se traen de nuevo al cambiar de sección.
+    if (["hoy", "reservas", "avisos", "conversaciones"].includes(nombre)) window.QLPReservas.cargar();
     if (nombre === "disponibilidad") cargarCalendario();
     if (nombre === "resumen") window.QLPResumen.cargar();
     if (nombre === "alojamiento") window.QLPAlojamiento.cargar();
   }
   tabs.forEach((t) => t.addEventListener("click", () => mostrarTab(t.dataset.tab)));
+  // Cada minuto, con el panel a la vista, se actualizan las reservas y Hoy (avisos nuevos, fichas que creó el asistente).
+  setInterval(() => {
+    if (document.hidden || panelSec.classList.contains("hidden")) return;
+    window.QLPReservas.cargar();
+    if (tabActual === "hoy") window.QLPHoy.cargar();
+  }, 60000);
   document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => mostrarTab(b.dataset.ir)));
 
   function salir() {

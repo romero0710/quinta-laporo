@@ -10,6 +10,30 @@ const CLIENTE = require("../lib/cliente");
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.CLAUDE_EFFORT || "low";
 const MAX_TURNOS_GUARDADOS = 40; // turnos de texto que se recuerdan por persona
+// Una charla que se retoma después de varios días es una consulta nueva: lo anterior no se da por hecho,
+// y lo muy viejo (por ejemplo, la reserva del verano pasado) ni se le pasa al modelo.
+const CONSULTA_NUEVA_MS = 3 * 86400000;
+const OLVIDAR_MS = 60 * 86400000;
+
+// Desde cuándo va la consulta actual: el primer mensaje después del último silencio de más de 3 días.
+function inicioConsulta(turnos, ahora = Date.now()) {
+  let siguiente = ahora;
+  for (let i = turnos.length - 1; i >= 0; i--) {
+    const ts = Date.parse(turnos[i].ts || "");
+    if (!ts) continue;
+    if (siguiente - ts > CONSULTA_NUEVA_MS) return { desde: siguiente, anterior: ts };
+    siguiente = ts;
+  }
+  return { desde: 0, anterior: null };
+}
+
+// Lo último que cotizó el bot, solo si es de la consulta actual.
+function cotizacionVigente(conv) {
+  const c = conv.cotizacion;
+  if (!c) return null;
+  const { desde } = inicioConsulta(conv.turnos || []);
+  return !c.ts || Date.parse(c.ts) >= desde ? c : null;
+}
 const MAX_VUELTAS_HERRAMIENTAS = 6;
 const MAX_TOKENS = 1500; // alcanza para 3 burbujas cortas más las herramientas
 // Freno contra spam o gente que juega con el bot: pasado el límite, el bot se calla en esa charla hasta el día siguiente.
@@ -239,7 +263,7 @@ async function avisar(ctx, motivo, resumen) {
   if (motivo === "reservar") {
     aviso.estado = "pendiente";
     // Lo último que cotizó el bot en esta charla; si no cotizó, lo que diga el resumen.
-    const monto = conv.cotizacion?.total ?? montoDelResumen(resumen);
+    const monto = cotizacionVigente(conv)?.total ?? montoDelResumen(resumen);
     if (monto) aviso.monto = monto;
   }
   if (conv.origen) aviso.origen = conv.origen;
@@ -247,7 +271,7 @@ async function avisar(ctx, motivo, resumen) {
   // Un pedido de reserva queda también como reserva en el panel, con las fechas y el total que cotizó el bot.
   if (motivo === "reservar") {
     try {
-      require("../lib/reservas").desdeAviso(aviso, conv.cotizacion);
+      require("../lib/reservas").desdeAviso(aviso, cotizacionVigente(conv));
     } catch (e) {
       console.error("[reservas] no se pudo crear la reserva del aviso:", e.message);
     }
@@ -363,8 +387,11 @@ async function responder(textosNuevos, ctx) {
   // Lo que hicieron las herramientas va como nota de sistema justo antes de esa respuesta
   // (la API solo acepta mensajes de sistema después de uno del usuario).
   const messages = [];
+  const ahora = Date.now();
+  const { anterior } = inicioConsulta(conv.turnos, ahora);
   for (const t of conv.turnos) {
-    if (t.noEnviado) continue; // respuesta que el bot armó pero no mandó porque Lauti tomó la charla
+    if (t.noEnviado) continue;
+    if (t.ts && ahora - Date.parse(t.ts) > OLVIDAR_MS) continue; // charlas de hace meses: no se usan // respuesta que el bot armó pero no mandó porque Lauti tomó la charla
     if (!messages.length && t.role !== "user") continue; // la API pide que el primer mensaje sea del usuario
     if (t.role === "assistant" && t.acciones?.length && messages.at(-1)?.role === "user") {
       messages.push({ role: "system", content: `Para la respuesta que sigue el bot usó sus herramientas de verdad: ${t.acciones.join("; ")}. Ya está hecho: no lo repitas ni lo desmientas.` });
@@ -383,6 +410,9 @@ async function responder(textosNuevos, ctx) {
   messages.push({ role: "system", content: `Hoy es ${fechaHoyArgentina()} (hora de Argentina). La persona escribe por ${canal}.` +
     (canal === "WhatsApp" ? "" : " Acá no se ve la negrita con asteriscos: escribí texto plano.") +
     (conv.nombre ? ` Figura como "${conv.nombre}".` : "") +
+    (anterior && messages.length > 1
+      ? ` Ojo: esta persona ya había escrito antes; lo anterior es de una consulta vieja (el último mensaje de entonces fue hace ${Math.round((ahora - anterior) / 86400000)} días, el ${new Date(anterior).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "long" })}). Tomá esto como una consulta nueva: no des por hecho fechas, personas, precios ni nada de lo que se habló entonces, salvo que la persona lo retome.`
+      : "") +
     // Primera respuesta del bot en esta charla (el saludo automático de un anuncio no cuenta).
     (conv.turnos.some((t) => t.role === "assistant" && !t.noEnviado && t.de !== "anuncio") ? "" :
       ` Es tu primera respuesta en esta charla: en la primera burbuja presentate como el asistente virtual con IA de la ${CLIENTE.nombre}, en una frase corta, y seguí con la respuesta.`) });
