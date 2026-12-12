@@ -571,9 +571,11 @@
           <div><h1>Avisos</h1><p>Lo que el asistente necesita que mires: pedidos de reserva, visitas y consultas que no supo responder.</p></div>
         </div>
         <div class="filtros" role="group" aria-label="Filtrar avisos">
-        <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos</button>
-        <button type="button" class="filtro" data-filtro="pendiente" aria-pressed="false">Reservas pendientes</button>
-        <button type="button" class="filtro" data-filtro="reservar" aria-pressed="false">Todas las reservas</button>
+        <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos<span></span></button>
+        <button type="button" class="filtro" data-filtro="pendiente" aria-pressed="false">Reservas sin resolver<span></span></button>
+        <button type="button" class="filtro" data-filtro="reservar" aria-pressed="false">Reservas<span></span></button>
+        <button type="button" class="filtro" data-filtro="visitar" aria-pressed="false">Visitas<span></span></button>
+        <button type="button" class="filtro" data-filtro="consulta" aria-pressed="false">Consultas<span></span></button>
       </div>
       <div id="avisoList" class="avisos"><p class="vacio">Cargando…</p></div>
       </section>

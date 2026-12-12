@@ -183,7 +183,11 @@
     if (scroll || abajo) msgsEl.scrollTop = msgsEl.scrollHeight;
   }
 
-  async function abrir(id) {
+  // Abrir una charla queda en el historial del navegador: "atrás" vuelve a donde estabas (avisos, Hoy, la lista).
+  async function abrir(id, { historial = true } = {}) {
+    if (historial && location.hash !== "#chat=" + id) {
+      history[abierta ? "replaceState" : "pushState"]({ panel: 1 }, "", "#chat=" + id);
+    }
     abierta = id;
     chatMsg.textContent = "";
     emptyEl.hidden = true;
@@ -227,12 +231,17 @@
   });
   pauseBtn.addEventListener("click", () => accion("pausar", { siempre: true }, "⏸ El asistente no contesta en esta charla hasta que lo reactives."));
   resumeBtn.addEventListener("click", () => accion("reanudar", null, "▶ El asistente vuelve a contestar en esta charla."));
-  $("chatBack").addEventListener("click", () => {
+  function cerrar() {
     abierta = null;
     chatsEl.classList.remove("chats--abierta");
     viewEl.hidden = true;
     emptyEl.hidden = false;
     cargarLista();
+  }
+  $("chatBack").addEventListener("click", () => {
+    if (history.state?.panel && location.hash.startsWith("#chat=")) { history.back(); return; }
+    cerrar();
+    history.replaceState(null, "", "#conversaciones");
   });
 
   function textoOrigen(o) {
@@ -314,7 +323,7 @@
       const ver = el("button", "btn btn--ghost btn--sm", "Ver conversación");
       ver.type = "button";
       ver.addEventListener("click", () => {
-        window.QLPChats.mostrarTab("conversaciones");
+        window.QLPChats.mostrarTab("conversaciones", { historial: false });
         abrir(a.waId);
       });
       acciones.append(ver);
@@ -330,13 +339,31 @@
     return card;
   }
 
+  // Consultas incluye lo que el asistente no supo responder, los pedidos de descuento y las quejas.
+  const FILTROS_AVISO = {
+    todos: () => true,
+    pendiente: (a) => a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente",
+    reservar: (a) => a.motivo === "reservar",
+    visitar: (a) => a.motivo === "visitar",
+    consulta: (a) => !["reservar", "visitar"].includes(a.motivo),
+  };
+  const VACIO_AVISO = {
+    todos: "No hay avisos todavía.",
+    pendiente: "No hay reservas sin resolver. 🎉",
+    reservar: "No hay pedidos de reserva.",
+    visitar: "No hay pedidos de visita.",
+    consulta: "No hay consultas.",
+  };
+
   function pintarAvisos() {
     pintarBadge();
-    const lista = ultimosAvisos.filter((a) =>
-      filtroAvisos === "todos" ? true :
-      filtroAvisos === "reservar" ? a.motivo === "reservar" :
-      a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente");
-    const vacio = filtroAvisos === "todos" ? "No hay avisos todavía." : filtroAvisos === "reservar" ? "No hay pedidos de reserva." : "No hay reservas pendientes. 🎉";
+    document.querySelectorAll("[data-filtro]").forEach((b) => {
+      const k = b.dataset.filtro;
+      const n = k === "todos" ? 0 : ultimosAvisos.filter(FILTROS_AVISO[k]).length;
+      b.querySelector("span").textContent = n ? ` ${n}` : "";
+    });
+    const lista = ultimosAvisos.filter(FILTROS_AVISO[filtroAvisos]);
+    const vacio = VACIO_AVISO[filtroAvisos];
     avisoListEl.replaceChildren(...(lista.length ? lista.map(tarjetaAviso) : [el("p", "vacio", vacio)]));
   }
 
@@ -388,6 +415,8 @@
     },
     refrescar,
     abrir,
+    cerrar,
+    abierta: () => abierta,
     cargarAvisos,
     repintarAvisos() {
       if (ultimosAvisos.length) pintarAvisos();

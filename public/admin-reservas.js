@@ -350,7 +350,7 @@
     notas.placeholder = "Lo que quieras recordar de esta reserva";
     notas.setAttribute("aria-label", "Notas");
     fsN.append(notas);
-    if (r.convId) fsN.append(boton("Ver la conversación con el asistente", "lnk", () => { fichaEl.close(); abrirChat(r.convId); }));
+    if (r.convId) fsN.append(boton("Ver la conversación con el asistente", "lnk", () => cerrarY(() => abrirChat(r.convId))));
 
     grilla.append(fsH, fsP, fsC, fsN);
     cuerpo.append(grilla);
@@ -500,7 +500,23 @@
     }
   }
 
+  // La ficha abierta también queda en el historial: "atrás" la cierra en vez de salir del panel.
+  const conFicha = () => location.hash.includes("&ficha=");
+  let cerrandoPorAtras = false;
+  let trasCerrar = null;
+  function cerrarY(fn) {
+    if (conFicha()) trasCerrar = fn;
+    fichaEl.close();
+    if (!trasCerrar) fn();
+  }
+  window.addEventListener("popstate", () => {
+    if (fichaEl.open && !conFicha()) { cerrandoPorAtras = true; fichaEl.close(); }
+    if (trasCerrar && !conFicha()) { const fn = trasCerrar; trasCerrar = null; fn(); }
+  });
+
   function abrir(id) {
+    const marca = (location.hash.split("&ficha=")[0] || "#hoy") + "&ficha=" + encodeURIComponent(id);
+    if (location.hash !== marca) history[fichaEl.open ? "replaceState" : "pushState"]({ panel: 1 }, "", marca);
     abierta = id;
     seguroCancelar = false;
     seguroEliminar = false;
@@ -509,7 +525,12 @@
     fichaEl.scrollTop = 0;
   }
   fichaEl.addEventListener("click", (e) => { if (e.target === fichaEl) fichaEl.close(); });
-  fichaEl.addEventListener("close", () => { abierta = null; borrador = null; });
+  fichaEl.addEventListener("close", () => {
+    abierta = null;
+    borrador = null;
+    if (!cerrandoPorAtras && conFicha()) history.back();
+    cerrandoPorAtras = false;
+  });
 
   async function nueva(datos, avisoId) {
     try {

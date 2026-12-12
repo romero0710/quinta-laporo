@@ -168,7 +168,9 @@
   const EN_MAS = ["disponibilidad", "resumen", "alojamiento"];
   const tabs = document.querySelectorAll("[data-tab]");
   let tabActual = "hoy";
-  function mostrarTab(nombre) {
+  // historial: true suma la sección al historial del navegador (el botón "atrás" vuelve a la anterior);
+  // false no lo toca (lo usa "atrás" mismo, y abrir una charla, que agrega su propia entrada).
+  function mostrarTab(nombre, { historial = true } = {}) {
     if (!SECCIONES.includes(nombre)) nombre = "hoy";
     tabActual = nombre;
     const enCelular = matchMedia("(max-width: 760px)").matches;
@@ -179,7 +181,8 @@
     for (const t of SECCIONES) {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== nombre);
     }
-    if (location.hash !== "#" + nombre) history.replaceState(null, "", "#" + nombre);
+    if (historial === "reemplazar") history.replaceState(null, "", "#" + nombre);
+    else if (historial && location.hash !== "#" + nombre) history.pushState({ panel: 1 }, "", "#" + nombre);
     window.scrollTo(0, 0);
     window.QLPChats.refrescar(nombre);
     if (nombre === "hoy") window.QLPHoy.cargar();
@@ -190,6 +193,21 @@
     if (nombre === "alojamiento") window.QLPAlojamiento.cargar();
   }
   tabs.forEach((t) => t.addEventListener("click", () => mostrarTab(t.dataset.tab)));
+
+  // Botón "atrás" del navegador o del celular: vuelve a la pantalla anterior del panel en vez de salir.
+  window.addEventListener("popstate", () => {
+    if (panelSec.classList.contains("hidden")) return;
+    const hash = location.hash.slice(1);
+    const chat = new URLSearchParams(hash).get("chat");
+    if (chat) {
+      if (tabActual !== "conversaciones") mostrarTab("conversaciones", { historial: false });
+      if (window.QLPChats.abierta() !== chat) window.QLPChats.abrir(chat, { historial: false });
+      return;
+    }
+    if (window.QLPChats.abierta()) window.QLPChats.cerrar();
+    const tab = hash.split("&")[0] || "hoy";
+    if (tab !== tabActual) mostrarTab(tab, { historial: false });
+  });
   // Cada minuto, con el panel a la vista, se actualizan las reservas y Hoy (avisos nuevos, fichas que creó el asistente).
   setInterval(() => {
     if (document.hidden || panelSec.classList.contains("hidden")) return;
@@ -223,7 +241,7 @@
   // Cuando cambia una reserva, se actualiza lo que depende de ella en la pantalla que se está mirando.
   window.QLPReservas.iniciar({
     onUnauthorized: sesionVencida,
-    abrirChat: (id) => { mostrarTab("conversaciones"); window.QLPChats.abrir(id); },
+    abrirChat: (id) => { mostrarTab("conversaciones", { historial: false }); window.QLPChats.abrir(id); },
     alCambiar: () => {
       if (tabActual === "disponibilidad") cargarCalendario();
       if (tabActual === "hoy") window.QLPHoy.pintar();
@@ -233,7 +251,7 @@
 
   window.QLPHoy.iniciar({
     ir: mostrarTab,
-    abrirChat: (id) => { mostrarTab("conversaciones"); window.QLPChats.abrir(id); },
+    abrirChat: (id) => { mostrarTab("conversaciones", { historial: false }); window.QLPChats.abrir(id); },
   });
 
   window.QLPChats.iniciar({
@@ -254,10 +272,10 @@
     // El link del mail de aviso trae #chat=<id>: abre esa conversación directo.
     const chat = new URLSearchParams(location.hash.slice(1)).get("chat");
     if (chat) {
-      mostrarTab("conversaciones");
-      window.QLPChats.abrir(chat);
+      mostrarTab("conversaciones", { historial: false });
+      window.QLPChats.abrir(chat, { historial: false });
     } else {
-      mostrarTab(location.hash.slice(1) || "hoy");
+      mostrarTab(location.hash.slice(1).split("&")[0] || "hoy", { historial: "reemplazar" });
     }
   }
 
