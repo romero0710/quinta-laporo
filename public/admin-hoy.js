@@ -104,9 +104,9 @@
     const filasAv = [
       ...pedidos.map((r) => fila(r.nombre, ["Pidió reservar", R.rango(r), r.total ? "cotizado " + R.plata(r.total) : "", r.canal].filter(Boolean).join(" · "),
         [boton("Ver ficha", "btn btn--sm", () => R.abrir(r.id)), boton("Pedir la seña", "btn btn--sm btn--lime", () => R.avanzar(r.id))])),
-      ...sueltos.map((a) => fila(a.nombre || "Sin nombre", ["Pidió reservar", a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
+      ...sueltos.map((a) => fila(a.nombre || `Cliente de ${a.canal}`, ["Pidió reservar", a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
         [boton("Pasar a Reservas", "btn btn--sm btn--lime", () => R.nueva({}, a.id))], a.resumen)),
-      ...otros.map((a) => fila(a.nombre || "Sin nombre", [MOTIVO[a.motivo] || a.motivo, a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
+      ...otros.map((a) => fila(a.nombre || `Cliente de ${a.canal}`, [MOTIVO[a.motivo] || a.motivo, a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
         a.waId ? [boton("Ver charla", "btn btn--sm", () => abrirChat(a.waId))] : [], a.resumen)),
     ].slice(0, 7);
     $("hoyAvisos").replaceChildren(...(filasAv.length ? filasAv : [vacio("No tenés nada pendiente. El asistente se está ocupando.")]));
