@@ -188,9 +188,22 @@
     .estado-btn[aria-pressed="true"][data-estado="confirmada"] { background: var(--f-lime); border-color: var(--f-lime); color: var(--f-ink); }
     .estado-btn[aria-pressed="true"][data-estado="caida"] { background: var(--f-busy); border-color: var(--f-busy); color: #45453f; }
     .aviso__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .aviso--pendiente { box-shadow: inset 4px 0 0 #c99a2e; }
-    .aviso--confirmada { box-shadow: inset 4px 0 0 var(--f-lime); }
     .aviso--caida { opacity: 0.7; }
+    /* Cada tipo de aviso con su color: la franja de la izquierda y la etiqueta del tipo. */
+    .aviso { --m: #b5b5ae; --m-soft: var(--f-soft); --m-ink: var(--f-ink); box-shadow: inset 5px 0 0 var(--m); }
+    .m-reservar { --m: #7fb800; --m-soft: var(--f-lime-soft); --m-ink: #3d5a00; }
+    .m-visitar { --m: var(--f-blue); --m-soft: var(--f-blue-soft); --m-ink: var(--f-blue); }
+    .m-consulta { --m: #d99a00; --m-soft: var(--f-amb-soft); --m-ink: var(--f-amb); }
+    .m-descuento { --m: #9b3fd1; --m-soft: #f4e9fb; --m-ink: #6a1f99; }
+    .m-queja { --m: var(--f-warn); --m-soft: var(--f-warn-soft); --m-ink: var(--f-warn); }
+    .motivo { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12px var(--font-body); background: var(--m-soft); color: var(--m-ink); white-space: nowrap; }
+    .aviso__quien { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+    .aviso__txt { cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .aviso__txt--abierto { display: block; }
+    .aviso__mas { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--f-line); display: grid; gap: 6px; font-size: 14px; }
+    .aviso__mas li { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+    .aviso__mas li span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #33332f; }
+    .aviso__mas time { color: var(--f-mute); font-size: 12px; white-space: nowrap; }
 
     /* ===== Resumen ===== */
     .resumen__mes { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--f-line); border-radius: 12px; font: 15px var(--font-body); background: #fff; }

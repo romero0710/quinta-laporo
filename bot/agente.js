@@ -221,7 +221,7 @@ const TOOLS = [
       required: ["motivo", "resumen"],
       properties: {
         motivo: { type: "string", enum: ["reservar", "visitar", "descuento", "consulta", "queja"] },
-        resumen: { type: "string", description: `Resumen real de la charla para ${CLIENTE.dueno}, en una o dos frases: fechas, día o pernocte, personas, total cotizado y qué necesita. Nunca un texto de relleno.` },
+        resumen: { type: "string", description: `Una sola línea corta para ${CLIENTE.dueno} (máximo unas 15 palabras): el tema principal, fechas, día o pernocte y personas. Sin precios ni detalles: eso lo ve en el chat. Ej.: "Quiere reservar 20 y 21/3, pernocte, 12 personas". Nunca un texto de relleno.` },
       },
     },
   },
@@ -333,7 +333,7 @@ async function ejecutarHerramienta(bloque, ctx) {
     // Una vez llegó un aviso que decía solo "placeholder": sin un resumen de verdad no se manda.
     const resumen = String(input.resumen || "").trim();
     if (resumen.length < 20 || /placeholder|lorem ipsum|resumen aqu[ií]|^[\W_]+$/i.test(resumen)) {
-      return { ok: false, error: "El resumen no sirve. Volvé a llamar con un resumen real de lo que pidió la persona (fechas, personas, total y qué necesita), o no avises si no hace falta." };
+      return { ok: false, error: "El resumen no sirve. Volvé a llamar con un resumen real y corto de lo que pidió la persona (tema, fechas, día o pernocte y personas), o no avises si no hace falta." };
     }
     await avisar(ctx, input.motivo, resumen);
     return { ok: true, mensaje: "Aviso enviado a Lauti." };

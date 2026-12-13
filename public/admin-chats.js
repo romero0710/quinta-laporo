@@ -276,12 +276,54 @@
     }
   }
 
-  function tarjetaAviso(a) {
+  // Tipo de aviso: nombre corto y color (clase m-<motivo> en el CSS).
+  const MOTIVOS = { reservar: "Reserva", visitar: "Visita", consulta: "Consulta", descuento: "Descuento", queja: "Queja" };
+  const motivoChip = (motivo) => el("span", "motivo m-" + (MOTIVOS[motivo] ? motivo : "otro"), MOTIVOS[motivo] || motivo);
+
+  // Un solo aviso por persona y consulta: los que manda el asistente sobre la misma charla con menos de
+  // 3 días entre uno y otro van juntos. Arriba va el pedido de reserva (o el más nuevo); el resto, abajo.
+  const JUNTOS_MS = 3 * 86400000;
+  function agruparAvisos(lista) {
+    const orden = [...lista].sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+    const abiertos = new Map();
+    const grupos = [];
+    for (const a of orden) {
+      const clave = a.waId || a.id;
+      const g = abiertos.get(clave);
+      if (g && new Date(g[g.length - 1].fecha) - new Date(a.fecha) < JUNTOS_MS) { g.push(a); continue; }
+      const nuevo = [a];
+      abiertos.set(clave, nuevo);
+      grupos.push(nuevo);
+    }
+    return grupos.map((g) => {
+      const principal = g.find((a) => a.motivo === "reservar") || g[0];
+      return { principal, otros: g.filter((a) => a !== principal), todos: g };
+    });
+  }
+
+  function tarjetaAviso({ principal: a, otros = [], todos = [a] }) {
     const estado = a.motivo === "reservar" ? a.estado || "pendiente" : null;
-    const card = el("div", "aviso" + (estado ? " aviso--" + estado : ""));
+    const card = el("div", "aviso m-" + (MOTIVOS[a.motivo] ? a.motivo : "otro") + (estado === "caida" ? " aviso--caida" : ""));
     const top = el("div", "aviso__top");
-    top.append(el("span", null, `${a.motivo} · ${a.nombre || "Cliente de " + a.canal} por ${a.canal}`), el("time", null, fecha(a.fecha)));
-    card.append(top, el("p", null, a.resumen));
+    const quien = el("span", "aviso__quien");
+    quien.append(motivoChip(a.motivo), el("span", null, `${a.nombre || "Cliente de " + a.canal} · ${a.canal}`));
+    top.append(quien, el("time", null, fecha(a.fecha)));
+    const txt = el("p", "aviso__txt", a.resumen);
+    txt.title = "Tocá para ver todo";
+    txt.addEventListener("click", () => txt.classList.toggle("aviso__txt--abierto"));
+    card.append(top, txt);
+    if (otros.length) {
+      const mas = el("ul", "aviso__mas");
+      mas.setAttribute("aria-label", "Otros avisos de esta persona");
+      for (const o of otros) {
+        const li = el("li");
+        const t = el("span", null, o.resumen);
+        t.title = o.resumen;
+        li.append(motivoChip(o.motivo), t, el("time", null, fecha(o.fecha)));
+        mas.append(li);
+      }
+      card.append(mas);
+    }
     const datos = el("div", "aviso__datos");
     if (a.monto) datos.append(el("span", "tag", "Cotizado " + plata(a.monto)));
     if (a.origen) datos.append(el("span", "tag tag--anuncio", textoOrigen(a.origen).replace("📣 ", "")));
@@ -330,10 +372,11 @@
       card.append(acciones);
     }
     // Una consulta que el bot no supo responder: la respuesta del dueño puede quedar como pregunta frecuente.
-    if (a.motivo === "consulta" && window.QLPAlojamiento) {
+    const consulta = todos.find((x) => x.motivo === "consulta");
+    if (consulta && window.QLPAlojamiento) {
       const faq = el("button", "btn btn--ghost btn--sm", "Enseñarle la respuesta");
       faq.type = "button";
-      faq.addEventListener("click", () => window.QLPAlojamiento.abrirFaq(a.resumen));
+      faq.addEventListener("click", () => window.QLPAlojamiento.abrirFaq(consulta.resumen));
       (card.querySelector(".aviso__acciones") || card).append(faq);
     }
     return card;
@@ -357,12 +400,13 @@
 
   function pintarAvisos() {
     pintarBadge();
+    const grupos = agruparAvisos(ultimosAvisos);
     document.querySelectorAll("[data-filtro]").forEach((b) => {
       const k = b.dataset.filtro;
-      const n = k === "todos" ? 0 : ultimosAvisos.filter(FILTROS_AVISO[k]).length;
+      const n = k === "todos" ? 0 : grupos.filter((g) => g.todos.some(FILTROS_AVISO[k])).length;
       b.querySelector("span").textContent = n ? ` ${n}` : "";
     });
-    const lista = ultimosAvisos.filter(FILTROS_AVISO[filtroAvisos]);
+    const lista = grupos.filter((g) => g.todos.some(FILTROS_AVISO[filtroAvisos]));
     const vacio = VACIO_AVISO[filtroAvisos];
     avisoListEl.replaceChildren(...(lista.length ? lista.map(tarjetaAviso) : [el("p", "vacio", vacio)]));
   }

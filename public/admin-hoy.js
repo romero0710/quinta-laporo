@@ -100,13 +100,24 @@
     // Avisos sin responder: pedidos de reserva sin pedir la seña, y lo que el asistente pasó en los últimos 3 días.
     const pedidos = reservas.filter((r) => r.estado === "pide").sort((a, b) => (b.creada || "").localeCompare(a.creada || ""));
     const sueltos = avisos.filter((a) => a.motivo === "reservar" && (a.estado || "pendiente") === "pendiente" && !R.porAviso(a.id));
-    const otros = avisos.filter((a) => a.motivo !== "reservar" && a.fecha && Date.now() - new Date(a.fecha) < RECIENTE_MS);
+    // Una fila por persona: si ya pidió reservar, no se repite; si mandó varios avisos, se juntan.
+    const yaEstan = new Set([...pedidos.map((r) => r.convId), ...sueltos.map((a) => a.waId)].filter(Boolean));
+    const porPersona = new Map();
+    for (const a of avisos) {
+      if (a.motivo === "reservar" || !a.fecha || Date.now() - new Date(a.fecha) >= RECIENTE_MS || yaEstan.has(a.waId)) continue;
+      const clave = a.waId || a.id;
+      const previo = porPersona.get(clave);
+      if (!previo) { porPersona.set(clave, { ...a, motivos: [a.motivo] }); continue; }
+      if (!previo.motivos.includes(a.motivo)) previo.motivos.push(a.motivo);
+      if (a.fecha > previo.fecha) Object.assign(previo, { fecha: a.fecha, resumen: a.resumen });
+    }
+    const otros = [...porPersona.values()];
     const filasAv = [
       ...pedidos.map((r) => fila(r.nombre, ["Pidió reservar", R.rango(r), r.total ? "cotizado " + R.plata(r.total) : "", r.canal].filter(Boolean).join(" · "),
         [boton("Ver ficha", "btn btn--sm", () => R.abrir(r.id)), boton("Pedir la seña", "btn btn--sm btn--lime", () => R.avanzar(r.id))])),
       ...sueltos.map((a) => fila(a.nombre || `Cliente de ${a.canal}`, ["Pidió reservar", a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
         [boton("Pasar a Reservas", "btn btn--sm btn--lime", () => R.nueva({}, a.id))], a.resumen)),
-      ...otros.map((a) => fila(a.nombre || `Cliente de ${a.canal}`, [MOTIVO[a.motivo] || a.motivo, a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
+      ...otros.map((a) => fila(a.nombre || `Cliente de ${a.canal}`, [a.motivos.map((m) => MOTIVO[m] || m).join(" y "), a.canal, cuando(a.fecha)].filter(Boolean).join(" · "),
         a.waId ? [boton("Ver charla", "btn btn--sm", () => abrirChat(a.waId))] : [], a.resumen)),
     ].slice(0, 7);
     $("hoyAvisos").replaceChildren(...(filasAv.length ? filasAv : [vacio("No tenés nada pendiente. El asistente se está ocupando.")]));
