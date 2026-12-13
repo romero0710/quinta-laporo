@@ -104,7 +104,7 @@
     const yaEstan = new Set([...pedidos.map((r) => r.convId), ...sueltos.map((a) => a.waId)].filter(Boolean));
     const porPersona = new Map();
     for (const a of avisos) {
-      if (a.motivo === "reservar" || !a.fecha || Date.now() - new Date(a.fecha) >= RECIENTE_MS || yaEstan.has(a.waId)) continue;
+      if (a.motivo === "reservar" || a.estado === "resuelto" || !a.fecha || Date.now() - new Date(a.fecha) >= RECIENTE_MS || yaEstan.has(a.waId)) continue;
       const clave = a.waId || a.id;
       const previo = porPersona.get(clave);
       if (!previo) { porPersona.set(clave, { ...a, motivos: [a.motivo] }); continue; }

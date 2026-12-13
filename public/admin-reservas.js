@@ -66,6 +66,8 @@
     return n < 0 ? "venció" : n === 0 ? "vence hoy" : n === 1 ? "vence mañana" : `vence el ${fd(f)}`;
   }
   function siguientePaso(r) {
+    // La llegada se registra desde el día de entrada, no antes.
+    if (r.estado === "confirmada" && hoy && r.entrada && r.entrada > hoy) return null;
     return {
       pide: "Pedir la seña",
       sena: "Registrar seña",
@@ -545,7 +547,10 @@
   }
 
   $("resNueva").addEventListener("click", () => {
-    borrador = { id: NUEVA, estado: "pide", nombre: "", canal: "", comprobantes: [], deposito: opciones.deposito || 0, depositoEstado: "no" };
+    // Vencimiento de la seña ya a la vista: hoy más los días que da el dueño para pagarla.
+    const vence = new Date((hoy || new Date().toISOString().slice(0, 10)) + "T12:00:00Z");
+    vence.setUTCDate(vence.getUTCDate() + (opciones.diasParaSena ?? 2));
+    borrador = { id: NUEVA, estado: "pide", nombre: "", canal: "", comprobantes: [], deposito: opciones.deposito || 0, depositoEstado: "no", senaVence: vence.toISOString().slice(0, 10) };
     abrir(NUEVA);
   });
   document.querySelectorAll("[data-res-filtro]").forEach((b) => b.addEventListener("click", () => { filtro = b.dataset.resFiltro; pintar(); }));

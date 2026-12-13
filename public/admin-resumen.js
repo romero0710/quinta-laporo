@@ -49,7 +49,7 @@
     const r = data.actual;
     const p = data.anterior; // null si el mes anterior no tuvo movimiento
     const ant = (get) => (p ? get(p) : undefined);
-    const comparacion = el("p", "hint", p ? `Los +/− comparan con ${nombreMes(p.mes)}.` : "Todavía no hay datos del mes anterior para comparar.");
+    const comparacion = el("p", "hint", p ? (p.hasta_dia ? `Los +/− comparan con los mismos días de ${nombreMes(p.mes)} (del 1 al ${p.hasta_dia}), porque este mes todavía no terminó.` : `Los +/− comparan con ${nombreMes(p.mes)}.`) : "Todavía no hay datos del mes anterior para comparar.");
     comparacion.style.marginTop = "0";
     comparacion.style.marginBottom = "0.8rem";
 

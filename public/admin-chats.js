@@ -88,7 +88,7 @@
       const r = window.QLPReservas && window.QLPReservas.porAviso(a.id);
       return !r || r.estado === "pide";
     }
-    return Date.now() - new Date(a.fecha) < RECIENTE_MS;
+    return a.estado !== "resuelto" && Date.now() - new Date(a.fecha) < RECIENTE_MS;
   }
   function enAvisos(c) {
     return ultimosAvisos.some((a) => a.waId === c.id && avisoPendiente(a));
@@ -114,6 +114,18 @@
     pintarLista();
   }
 
+  // Buscador: por nombre, número o lo último que se escribió, sin importar mayúsculas ni acentos.
+  const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const buscarEl = $("chatBuscar");
+  let busqueda = "";
+  buscarEl.addEventListener("input", () => { busqueda = normal(buscarEl.value.trim()); pintarLista(); });
+  function coincide(c) {
+    if (!busqueda) return true;
+    const soloNum = busqueda.replace(/[^\d]/g, "");
+    return normal(nombreDe(c)).includes(busqueda) || normal(c.ultimo && c.ultimo.texto).includes(busqueda) ||
+      (soloNum.length >= 4 && String(c.id).includes(soloNum));
+  }
+
   function pintarLista() {
     document.querySelectorAll("[data-chat-filtro]").forEach((b) => {
       const k = b.dataset.chatFiltro;
@@ -122,7 +134,7 @@
       b.querySelector("span").textContent = n ? ` ${n}` : "";
     });
     // Las pausadas van siempre arriba: son charlas que están en tus manos.
-    const visibles = ultimasConvs.filter(FILTROS_CHAT[filtroChats])
+    const visibles = ultimasConvs.filter((c) => FILTROS_CHAT[filtroChats](c) && coincide(c))
       .map((c, i) => [c, i])
       .sort(([a, i], [b, j]) => (Boolean(b.pausado_hasta) - Boolean(a.pausado_hasta)) || i - j)
       .map(([c]) => c);
@@ -145,7 +157,7 @@
       return b;
     });
     const vacio = { todas: "Todavía no hay conversaciones.", pausadas: "No hay charlas con el asistente pausado.", inquilinos: "No hay charlas con inquilinos.", avisos: "No hay charlas con avisos sin resolver." }[filtroChats];
-    listEl.replaceChildren(...(items.length ? items : [el("p", "vacio", vacio)]));
+    listEl.replaceChildren(...(items.length ? items : [el("p", "vacio", busqueda ? "No hay charlas que coincidan con la búsqueda." : vacio)]));
   }
 
   function pintarEstado(c) {
@@ -301,9 +313,28 @@
     });
   }
 
+  async function marcarResuelto(avisos, si, boton) {
+    boton.disabled = true;
+    try {
+      for (const x of avisos) {
+        const r = await api(`/api/admin/avisos/${encodeURIComponent(x.id)}/estado`, { method: "POST", body: JSON.stringify({ estado: si ? "resuelto" : "pendiente" }) });
+        Object.assign(x, r.aviso);
+      }
+    } catch (e) {
+      boton.disabled = false;
+      boton.after(el("span", "msg msg--error", "❌ " + e.message));
+      return;
+    }
+    pintarAvisos();
+    if (ultimasConvs.length) pintarLista();
+  }
+
   function tarjetaAviso({ principal: a, otros = [], todos = [a] }) {
     const estado = a.motivo === "reservar" ? a.estado || "pendiente" : null;
-    const card = el("div", "aviso m-" + (MOTIVOS[a.motivo] ? a.motivo : "otro") + (estado === "caida" ? " aviso--caida" : ""));
+    // Lo que no es pedido de reserva se cierra con "Marcar resuelto" (vale para todos los avisos de la tarjeta).
+    const sueltos = todos.filter((x) => x.motivo !== "reservar");
+    const resuelto = !estado && sueltos.every((x) => x.estado === "resuelto");
+    const card = el("div", "aviso m-" + (MOTIVOS[a.motivo] ? a.motivo : "otro") + (estado === "caida" || resuelto ? " aviso--caida" : ""));
     const top = el("div", "aviso__top");
     const quien = el("span", "aviso__quien");
     quien.append(motivoChip(a.motivo), el("span", null, `${a.nombre || "Cliente de " + a.canal} · ${a.canal}`));
@@ -358,6 +389,15 @@
         pasar.addEventListener("click", () => window.QLPReservas.nueva({}, a.id));
         fila.append(pasar);
       }
+      card.append(fila);
+    }
+    if (!estado && sueltos.length) {
+      const fila = el("div", "aviso__estado");
+      if (resuelto) fila.append(el("span", "tag tag--lime", "✓ Resuelto"));
+      const b = el("button", "btn btn--sm" + (resuelto ? " btn--ghost" : " btn--lime"), resuelto ? "Volver a pendiente" : "Marcar resuelto");
+      b.type = "button";
+      b.addEventListener("click", () => marcarResuelto(sueltos, !resuelto, b));
+      fila.append(b);
       card.append(fila);
     }
     if (a.waId) {
