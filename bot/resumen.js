@@ -22,6 +22,8 @@ const fmtMes = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric",
 const fmtHora = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" });
 const mesDe = (ts) => (ts ? fmtMes.format(new Date(ts)).slice(0, 7) : null);
 const horaDe = (ts) => Number(fmtHora.format(new Date(ts)));
+const fmtDia = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric" });
+const diaDe = (ts) => Number(fmtDia.format(new Date(ts)));
 const canalDe = (id) => CANALES[String(id).slice(0, 3)] || "WhatsApp";
 
 function mesAnterior(mes) {
@@ -57,8 +59,10 @@ function anuncioDe(origen) {
   return { clave, nombre: origen.titulo ? `${tipo}: ${origen.titulo}` : `${tipo} ${origen.id || ""}`.trim(), id: origen.id || null };
 }
 
-function calcularMes(mes, convs, avisos) {
-  const avisosMes = avisos.filter((a) => mesDe(a.fecha) === mes);
+// hastaDia: cuenta solo hasta ese día del mes (para comparar un mes en curso con los mismos días del anterior).
+function calcularMes(mes, convs, avisos, hastaDia = null) {
+  const enMes = (ts) => Boolean(ts) && mesDe(ts) === mes && (!hastaDia || diaDe(ts) <= hastaDia);
+  const avisosMes = avisos.filter((a) => enMes(a.fecha));
   const avisosPorConv = new Map();
   for (const a of avisosMes) {
     if (!avisosPorConv.has(a.waId)) avisosPorConv.set(a.waId, []);
@@ -69,6 +73,7 @@ function calcularMes(mes, convs, avisos) {
   const anuncios = new Map();
   const r = {
     mes,
+    hasta_dia: hastaDia,
     conversaciones: 0,
     por_canal: porCanal,
     fuera_de_horario: 0,
@@ -102,13 +107,13 @@ function calcularMes(mes, convs, avisos) {
 
   const idsDelMes = new Set();
   for (const c of convs) {
-    const delCliente = c.turnos.filter((t) => t.role === "user" && t.ts && mesDe(t.ts) === mes);
+    const delCliente = c.turnos.filter((t) => t.role === "user" && enMes(t.ts));
     if (!delCliente.length) continue;
     idsDelMes.add(c.waId);
     r.conversaciones++;
     porCanal[canalDe(c.waId)]++;
     if (delCliente.some((t) => { const h = horaDe(t.ts); return h >= 22 || h < 8; })) r.fuera_de_horario++;
-    if (c.turnos.some((t) => t.de === "lauti" && t.ts && mesDe(t.ts) === mes)) r.intervino++;
+    if (c.turnos.some((t) => t.de === "lauti" && enMes(t.ts))) r.intervino++;
 
     const suyos = (avisosPorConv.get(c.waId) || []).filter((a) => MOTIVOS_DUENO.includes(a.motivo));
     if (!suyos.length) r.curiosos++;
@@ -149,7 +154,10 @@ function resumen(mes) {
   const convs = leerConversaciones();
   const avisos = agente.leerAvisos();
   const actual = calcularMes(mes, convs, avisos);
-  const anterior = calcularMes(mesAnterior(mes), convs, avisos);
+  // Si el mes está en curso, el anterior se cuenta solo hasta el mismo día: comparar 13 días contra un mes
+  // entero hace parecer que se vendió menos.
+  const hastaDia = mes === mesActual() ? diaDe(new Date().toISOString()) : null;
+  const anterior = calcularMes(mesAnterior(mes), convs, avisos, hastaDia);
   // Solo se compara si el mes anterior tuvo movimiento.
   const hayAnterior = anterior.conversaciones > 0 || anterior.reservas.total > 0;
   // Meses con datos, para el selector del panel.
@@ -166,7 +174,7 @@ function csv(mes) {
     const t = v === null || v === undefined ? "" : String(v);
     return /[";\n\r]/.test(t) || /^[=+\-@]/.test(t) ? `"${t.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"` : t;
   };
-  const filas = [["Resumen del mes", r.mes, p ? `Mes anterior (${p.mes})` : ""]];
+  const filas = [["Resumen del mes", r.mes, p ? `Mes anterior (${p.mes}${p.hasta_dia ? `, días 1 a ${p.hasta_dia}` : ""})` : ""]];
   const fila = (nombre, get) => filas.push([nombre, get(r), p ? get(p) : ""]);
   fila("Conversaciones", (x) => x.conversaciones);
   fila("  WhatsApp", (x) => x.por_canal.WhatsApp);

@@ -117,7 +117,7 @@ function crearPanelRouter(requiereSesion) {
       return res.status(400).json({ ok: false, error: "El monto tiene que ser un número" });
     }
     const aviso = agente.marcarEstadoAviso(req.params.id, req.body?.estado, monto);
-    if (!aviso) return res.status(404).json({ ok: false, error: "No se encontró esa reserva" });
+    if (!aviso) return res.status(404).json({ ok: false, error: "No se encontró ese aviso" });
     res.json({ ok: true, aviso });
   });
 

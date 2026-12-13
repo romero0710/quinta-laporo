@@ -160,13 +160,14 @@ function guardarAvisos(lista) {
   fs.writeFileSync(AVISOS_FILE, JSON.stringify(lista.slice(-500), null, 2));
 }
 
-// Estado de una reserva que marca el dueño en el panel: pendiente, confirmada o caida (no se concretó).
+// Estado que marca el dueño en el panel. Pedido de reserva: pendiente, confirmada o caida (no se concretó).
+// Visitas, consultas y el resto: pendiente o resuelto.
 const ESTADOS = ["pendiente", "confirmada", "caida"];
+const ESTADOS_OTROS = ["pendiente", "resuelto"];
 function marcarEstadoAviso(id, estado, monto) {
-  if (!ESTADOS.includes(estado)) return null;
   const lista = leerAvisos();
   const aviso = lista.find((a) => a.id === id);
-  if (!aviso || aviso.motivo !== "reservar") return null;
+  if (!aviso || !(aviso.motivo === "reservar" ? ESTADOS : ESTADOS_OTROS).includes(estado)) return null;
   aviso.estado = estado;
   aviso.estado_ts = new Date().toISOString();
   if (Number.isFinite(monto) && monto >= 0) aviso.monto = Math.round(monto);

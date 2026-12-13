@@ -139,6 +139,8 @@
 
     /* ===== Conversaciones ===== */
     .chats { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: min(740px, calc(100vh - 150px)); min-height: 520px; background: var(--f-surface); border: 1px solid var(--f-line); border-radius: var(--f-r-lg); overflow: hidden; }
+    .buscar { width: 100%; max-width: 420px; min-height: 40px; margin: 0 0 12px; padding: 0 14px; border: 1px solid var(--f-line); border-radius: 999px; background: var(--f-surface); font: 15px var(--font-body); }
+    .buscar:focus { outline: 2px solid var(--f-blue); outline-offset: 1px; }
     .chats__list { border-right: 1px solid var(--f-line); overflow-y: auto; }
     .chats__detail { display: flex; flex-direction: column; min-height: 0; }
     .chat-item { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--f-line); background: none; padding: 14px 16px; cursor: pointer; font-family: inherit; }
@@ -371,6 +373,8 @@
     @media (max-width: 900px) {
       .chats { grid-template-columns: minmax(0, 1fr); }
       .chats--abierta .chats__list { display: none; }
+      #tab-conversaciones:has(.chats--abierta) .buscar { display: none; }
+      .buscar { max-width: none; }
       .chats:not(.chats--abierta) .chats__detail { display: none; }
       .volver { display: inline-flex; }
     }
@@ -550,6 +554,7 @@
           <button type="button" class="filtro" data-chat-filtro="inquilinos" aria-pressed="false">Inquilinos<span></span></button>
           <button type="button" class="filtro" data-chat-filtro="avisos" aria-pressed="false">En avisos<span></span></button>
         </div>
+        <input id="chatBuscar" class="buscar" type="search" placeholder="Buscar por nombre, número o mensaje" aria-label="Buscar conversaciones" autocomplete="off">
         <div id="chats" class="chats">
         <div id="chatList" class="chats__list"><p class="vacio">Cargando…</p></div>
         <div class="chats__detail">
