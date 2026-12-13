@@ -407,6 +407,21 @@
       .feriados { max-height: none; }
       .guardar { bottom: 84px; }
       .fogon .cal__day { padding: 5px 6px; font-size: 13px; aspect-ratio: 1; }
+      /* Hoy: los botones van abajo del texto, así el nombre y los datos usan todo el ancho. */
+      .fila:not(.fila--dia):not(.fila--boton) { grid-template-columns: minmax(0, 1fr); }
+      .fila:not(.fila--dia):not(.fila--boton) .fila__acc { justify-content: flex-start; margin-top: 8px; }
+      /* Leyenda del calendario en dos columnas, sin que se pisen los cuadritos. */
+      .calendar__legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+      .calendar__legend span { display: flex; align-items: center; gap: 6px; }
+      .fogon .dot { flex: none; }
+      /* Cobros del resumen: una fila compacta por dato. */
+      .tabla-wrap--plana .tabla td { padding: 2px 0; white-space: normal; }
+      /* Charla abierta: ocupa toda la pantalla, con la respuesta a mano (sin la barra de abajo encima). */
+      .chats--abierta { position: fixed; inset: 0; z-index: 40; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+      .chats--abierta .detail__head { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; gap: 6px; }
+      .chats--abierta .volver { margin-bottom: 2px; }
+      .chats--abierta .mensajes { padding: 14px; }
+      .chats--abierta .responder { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
     }
     .movil-tope { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--f-ink); color: #d6d6d0; margin: 0 -16px 18px; padding: 12px 16px; font-size: 13px; }
     .movil-tope .side__marca { display: flex; margin: 0; font-size: 18px; }
@@ -574,7 +589,7 @@
             </div>
             <div id="chatMessages" class="mensajes"></div>
             <div class="responder">
-              <textarea id="chatInput" maxlength="2000" placeholder="Escribí tu respuesta. Al mandarla, el asistente queda pausado en esta charla hasta que lo reactives."></textarea>
+              <textarea id="chatInput" maxlength="2000" placeholder="Escribí tu respuesta (el asistente se pausa en esta charla)"></textarea>
               <button type="button" id="chatSend" class="btn btn--primary">Enviar</button>
             </div>
             <div id="chatMsg" class="msg" style="padding:0 1rem 0.6rem"></div>
