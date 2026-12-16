@@ -51,4 +51,47 @@ module.exports = {
     reserva: "Seña del 50% para bloquear la fecha y el otro 50% al llegar. Depósito de $300.000 en el check-in, en efectivo o por transferencia; se devuelve entero si a las 48 h la casa está en las mismas condiciones en que se recibió.",
   },
   faq: [],
+  // Web pública (plantilla común, lib/web.js). Ver la explicación en clientes/laporo/config.js.
+  web: {
+    tema: { acento: "#a85f1c", acentoOscuro: "#874a12", suave: "#f2efe4", tinta: "#1f3a2c" },
+    frase: "Tu casa en el verde, a una hora de CABA",
+    bajada: "Casa quinta entera para hasta 12 personas en Parada Robles, Exaltación de la Cruz. A una hora de CABA y de zona oeste.",
+    descripcion: [
+      "Una casa cómoda y nueva, con pileta con playa húmeda, deck a la sombra y parrilla. Se alquila entera, por fin de semana, semana o quincena.",
+      "Está en un barrio semiprivado y residencial. Saliendo del barrio hay supermercados, verdulerías y una plaza para los chicos.",
+    ],
+    datos: ["Hasta {maxPernocte} personas", "4 habitaciones", "2 baños", "Pileta de 9,5 × 3,5", "Lote de 1.500 m²", "Pet friendly"],
+    fotos: [
+      { src: "images/pileta.jpg", alt: "Sillones junto a la pileta" },
+      { src: "images/hero.jpg", alt: "La casa, el parque y la pileta" },
+      { src: "images/deck-noche.jpg", alt: "Deck iluminado de noche" },
+      { src: "images/living.jpg", alt: "Living comedor con TV" },
+      { src: "images/cocina.jpg", alt: "Cocina equipada con cocina industrial" },
+      { src: "images/parque.jpg", alt: "La pileta al atardecer" },
+      { src: "images/habitacion-1.jpg", alt: "Habitación con cama matrimonial y cama individual" },
+      { src: "images/habitacion-2.jpg", alt: "Habitación con cama matrimonial y cama individual" },
+      { src: "images/habitacion-3.jpg", alt: "Habitación con cama matrimonial y cama individual" },
+      { src: "images/habitacion-4.jpg", alt: "Habitación con cama matrimonial y cama individual" },
+      { src: "images/bano.jpg", alt: "Baño completo" },
+    ],
+    videos: [{ src: "videos/recorrido.mp4", titulo: "Recorrido por la casa", vertical: true }],
+    comodidades: [
+      { titulo: "Afuera", items: ["Pileta de 9,50 × 3,50 con playa húmeda, de 1,20 a 1,90 m", "Deck con sillones, mesa y bancos", "Parrilla", "Parque en un lote de 1.500 m²", "Cochera para 2 o 3 autos"] },
+      { titulo: "La casa", items: ["4 habitaciones, cada una con cama matrimonial y cama individual", "Ventilador de techo en todas", "2 baños completos", "Cocina comedor con cocina industrial, heladera con freezer y freezer de pozo", "Wifi y TV LED de 40\""] },
+    ],
+    reglas: [
+      { titulo: "Horarios", texto: "Ingreso de 9 a 10 h y salida de 19 a 20 h. Mínimo 1 noche (2 días)." },
+      { titulo: "Cómo se reserva", texto: "Con una seña del {sena}% la fecha queda bloqueada a tu nombre. El resto se paga al llegar." },
+      { titulo: "Depósito", texto: "Al hacer el check-in se deja un depósito de {deposito}, en efectivo o por transferencia. Si a las 48 h la casa está como se recibió, se devuelve entero." },
+      { titulo: "Qué traer", texto: "Sábanas, almohadas, frazadas, toallas y toallones." },
+      { titulo: "Sin eventos", texto: "No se alquila para fiestas, eventos ni cumpleaños." },
+      { titulo: "Mascotas", texto: "Son bienvenidas, sin manchas en las paredes ni residuos dentro de la casa." },
+    ],
+    ubicacion: {
+      texto: "Barrio Parque Parada Robles, Exaltación de la Cruz, zona norte. A una hora de CABA y de zona oeste.",
+      link: "https://maps.app.goo.gl/eBwRsNeEfQD8yKqM8",
+    },
+    whatsapp: "5491165087627",
+    instagram: "https://www.instagram.com/quintamonami_/",
+  },
 };
