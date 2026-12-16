@@ -8,8 +8,15 @@ clientes/
   laporo/       ← Quinta La Poro (la nuestra, la que viene por defecto)
     config.js   ← precios, capacidad, horarios, fiestas, descuentos, nombre y quién atiende
     prompt.js   ← lo que sabe y cómo habla el bot de esa quinta
-    public/     ← (opcional) web propia; si no hay, la copia muestra solo el panel
+    public/     ← fotos y videos de la web (La Poro usa public/ de la raíz)
 ```
+
+## Web pública
+Es una sola plantilla para todos (`lib/web.js`, `public/web.css`, `public/web.js`). Lo propio de cada casa va en
+`config.js`, dentro de `web`: colores, frase de portada, textos, fotos, videos, comodidades, reglas, ubicación y redes.
+Precios, capacidad, horarios, seña, depósito y fechas ocupadas salen solos de "Mi alojamiento" y de las reservas,
+así que no hay que tocar la web cuando cambian. La calculadora usa `/api/calendario?mes=AAAA-MM` y `/api/disponibilidad`.
+Si un cliente no tiene `web` en su config, su copia muestra solo el panel.
 
 ## Sumar un cliente nuevo
 1. Copiar `clientes/laporo/` a `clientes/<id>/` y cambiar `config.js` y `prompt.js` con los datos del cliente.

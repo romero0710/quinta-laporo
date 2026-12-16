@@ -52,6 +52,7 @@ app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js",
 // Cada copia del servidor atiende un cliente (variable CLIENTE). La web pública de public/ es la de la Quinta La Poro:
 // las copias de otros clientes sirven su propia web si tienen clientes/<id>/public, y del resto solo el panel.
 const CLIENTE = require("./lib/cliente");
+const web = require("./lib/web");
 const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
 app.get("/admin.html", (req, res) => {
   const html = fs.readFileSync(path.join(__dirname, "public", "admin.html"), "utf8");
@@ -59,12 +60,18 @@ app.get("/admin.html", (req, res) => {
   const dueno = String(CLIENTE.dueno || "").replace(/[^\p{L}\p{N} .'-]/gu, "");
   res.type("html").send(html.replaceAll("Quinta La Poro", CLIENTE.nombre).replace("{{DUENO}}", dueno));
 });
+// Web pública: la misma plantilla para todos los clientes (lib/web.js), con los datos de clientes/<id>/config.js
+// (`web`) y de "Mi alojamiento". Las fotos y videos de cada cliente siguen en su carpeta pública.
+app.get(["/", "/index.html"], (req, res, next) => {
+  if (!web.activa()) return CLIENTE.id === "laporo" ? next() : res.redirect("/admin.html");
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(web.render({ protocol: req.protocol, get: (h) => req.get(h), ocupadas: readOccupied() }));
+});
 if (CLIENTE.id === "laporo") {
   app.use(express.static(path.join(__dirname, "public")));
 } else {
   if (fs.existsSync(publicCliente)) app.use(express.static(publicCliente));
-  else app.get("/", (req, res) => res.redirect("/admin.html"));
-  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/admin-reservas.js", "/styles.css", "/script.js"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
+  app.get(["/admin.js", "/admin-chats.js", "/admin-alojamiento.js", "/admin-resumen.js", "/admin-hoy.js", "/admin-reservas.js", "/styles.css", "/web.css", "/web.js", "/privacidad.html"], (req, res) => res.sendFile(path.join(__dirname, "public", req.path)));
 }
 
 // --- Helpers ---
@@ -203,6 +210,13 @@ app.get("/api/disponibilidad", (req, res) => {
     pernocte: /^(si|sí|true|1)$/i.test(String(req.query.pernocte || "")),
     ocupadas: readOccupied(),
   });
+  res.status(r.ok ? 200 : 400).json(r);
+});
+
+// Calendario de la web: precio y estado de cada día de un mes. GET /api/calendario?mes=2026-12
+app.get("/api/calendario", (req, res) => {
+  const r = web.calendarioMes(String(req.query.mes || ""), readOccupied(), new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10));
+  res.set("Cache-Control", "no-cache");
   res.status(r.ok ? 200 : 400).json(r);
 });
 
