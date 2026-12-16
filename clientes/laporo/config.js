@@ -55,7 +55,21 @@ module.exports = {
       "Una quinta pensada para grupos grandes: familia, amigos o un cumple. Tiene pileta de 11 × 5, quincho con parrilla y juegos, canchas de fútbol y vóley, y pasto de sobra para estar al sol o a la sombra.",
       "La atienden sus dueños, Ceci y Rodri, que te reciben al llegar.",
     ],
-    datos: ["Hasta {pernocte} personas para dormir", "Hasta {dia} para pasar el día", "4 habitaciones", "4 baños", "Pileta de 11 × 5", "Pet friendly"],
+    // Tarjetas con dibujito. Dibujos disponibles (lib/iconos.js): personas, cama, bano, pileta, parrilla, fuego, horno,
+    // mascotas, wifi, quincho, juegos, parque, auto, tv, cocina, aire, ventilador, musica, chicos, seguridad.
+    // También se puede poner la ruta de una imagen propia; si el nombre no existe, la tarjeta queda sin dibujo.
+    incluye: [
+      { icono: "personas", texto: "Hasta {pernocte} para dormir, {dia} de día" },
+      { icono: "cama", texto: "4 habitaciones" },
+      { icono: "bano", texto: "4 baños con ducha" },
+      { icono: "pileta", texto: "Pileta de 11 × 5" },
+      { icono: "parrilla", texto: "Parrilla" },
+      { icono: "quincho", texto: "Quincho con juegos" },
+      { icono: "juegos", texto: "Canchas de fútbol y vóley" },
+      { icono: "mascotas", texto: "Pet friendly" },
+      { icono: "wifi", texto: "Wifi" },
+      { icono: "auto", texto: "Estacionamiento adentro" },
+    ],
     fotos: [
       { src: "images/hero.jpg", alt: "Pileta de 11 × 5 metros con el quincho atrás" },
       { src: "images/parque.jpg", alt: "Parque con la pileta y los arcos de fútbol al fondo" },
@@ -75,15 +89,15 @@ module.exports = {
       { src: "images/detalle.jpg", alt: "Mate de la Quinta La Poro" },
     ],
     videos: [
-      { src: "videos/parque.mp4", titulo: "El parque" },
-      { src: "videos/quincho-interior.mp4", titulo: "El quincho por dentro", vertical: true },
-      { src: "videos/deck-quincho.mp4", titulo: "El deck del quincho", vertical: true },
-      { src: "videos/habitacion-suite.mp4", titulo: "Una de las habitaciones", vertical: true },
+      { src: "videos/parque.mp4", poster: "videos/parque.jpg", titulo: "El parque" },
+      { src: "videos/quincho-interior.mp4", poster: "videos/quincho-interior.jpg", titulo: "El quincho por dentro", vertical: true },
+      { src: "videos/deck-quincho.mp4", poster: "videos/deck-quincho.jpg", titulo: "El deck del quincho", vertical: true },
+      { src: "videos/habitacion-suite.mp4", poster: "videos/habitacion-suite.jpg", titulo: "Una de las habitaciones", vertical: true },
     ],
     comodidades: [
-      { titulo: "Afuera", items: ["Pileta de 11 × 5 metros", "Parque de 2.000 m²", "Cancha de fútbol con arcos", "Red de vóley y aro de básquet", "Casita de madera para los chicos, con hamacas y tobogán", "Estacionamiento dentro del predio"] },
-      { titulo: "Quincho", items: ["Parrilla", "Cocina industrial, microondas, heladera y freezer", "Mesa de pool, metegol y ping pong", "TV con Chromecast", "Equipo de música"] },
-      { titulo: "La casa", items: ["4 habitaciones con ventilador de techo", "4 baños completos con ducha", "Wifi"] },
+      { titulo: "Afuera", subtitulo: "Pileta, pasto y canchas", foto: "images/parque.jpg", items: ["Pileta de 11 × 5 metros", "Parque de 2.000 m²", "Cancha de fútbol con arcos", "Red de vóley y aro de básquet", "Casita de madera para los chicos, con hamacas y tobogán", "Estacionamiento dentro del predio"] },
+      { titulo: "Quincho", subtitulo: "El quincho, para comer y jugar", foto: "images/pool-pingpong.jpg", items: ["Parrilla", "Cocina industrial, microondas, heladera y freezer", "Mesa de pool, metegol y ping pong", "TV con Chromecast", "Equipo de música"] },
+      { titulo: "La casa", subtitulo: "Para descansar", foto: "images/habitacion-1.jpg", items: ["4 habitaciones con ventilador de techo", "4 baños completos con ducha", "Wifi"] },
     ],
     reglas: [
       { titulo: "Horarios", texto: "Se entra desde las {entrada} h y se sale hasta las {salida} h. Para dormir, el mínimo son 2 días: entrás un día a las {entrada} h y te vas al siguiente a las {salida} h." },

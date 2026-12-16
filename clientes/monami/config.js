@@ -60,7 +60,19 @@ module.exports = {
       "Una casa cómoda y nueva, con pileta con playa húmeda, deck a la sombra y parrilla. Se alquila entera, por fin de semana, semana o quincena.",
       "Está en un barrio semiprivado y residencial. Saliendo del barrio hay supermercados, verdulerías y una plaza para los chicos.",
     ],
-    datos: ["Hasta {maxPernocte} personas", "4 habitaciones", "2 baños", "Pileta de 9,5 × 3,5", "Lote de 1.500 m²", "Pet friendly"],
+    // Tarjetas con dibujito (ver la lista de dibujos en clientes/laporo/config.js).
+    incluye: [
+      { icono: "personas", texto: "Hasta {maxPernocte} personas" },
+      { icono: "cama", texto: "4 habitaciones" },
+      { icono: "bano", texto: "2 baños completos" },
+      { icono: "pileta", texto: "Pileta con playa húmeda" },
+      { icono: "parrilla", texto: "Parrilla" },
+      { icono: "cocina", texto: "Cocina equipada" },
+      { icono: "mascotas", texto: "Pet friendly" },
+      { icono: "wifi", texto: "Wifi y TV" },
+      { icono: "auto", texto: "Cochera para 2 o 3 autos" },
+      { icono: "parque", texto: "Lote de 1.500 m²" },
+    ],
     fotos: [
       { src: "images/pileta.jpg", alt: "Sillones junto a la pileta" },
       { src: "images/hero.jpg", alt: "La casa, el parque y la pileta" },
@@ -74,10 +86,10 @@ module.exports = {
       { src: "images/habitacion-4.jpg", alt: "Habitación con cama matrimonial y cama individual" },
       { src: "images/bano.jpg", alt: "Baño completo" },
     ],
-    videos: [{ src: "videos/recorrido.mp4", titulo: "Recorrido por la casa", vertical: true }],
+    videos: [{ src: "videos/recorrido.mp4", poster: "videos/recorrido.jpg", titulo: "Recorrido por la casa", vertical: true }],
     comodidades: [
-      { titulo: "Afuera", items: ["Pileta de 9,50 × 3,50 con playa húmeda, de 1,20 a 1,90 m", "Deck con sillones, mesa y bancos", "Parrilla", "Parque en un lote de 1.500 m²", "Cochera para 2 o 3 autos"] },
-      { titulo: "La casa", items: ["4 habitaciones, cada una con cama matrimonial y cama individual", "Ventilador de techo en todas", "2 baños completos", "Cocina comedor con cocina industrial, heladera con freezer y freezer de pozo", "Wifi y TV LED de 40\""] },
+      { titulo: "Afuera", subtitulo: "Pileta, deck y parrilla", foto: "images/pileta.jpg", items: ["Pileta de 9,50 × 3,50 con playa húmeda, de 1,20 a 1,90 m", "Deck con sillones, mesa y bancos", "Parrilla", "Parque en un lote de 1.500 m²", "Cochera para 2 o 3 autos"] },
+      { titulo: "La casa", subtitulo: "Cómoda y nueva", foto: "images/living.jpg", items: ["4 habitaciones, cada una con cama matrimonial y cama individual", "Ventilador de techo en todas", "2 baños completos", "Cocina comedor con cocina industrial, heladera con freezer y freezer de pozo", "Wifi y TV LED de 40\""] },
     ],
     reglas: [
       { titulo: "Horarios", texto: "Ingreso de 9 a 10 h y salida de 19 a 20 h. Mínimo 1 noche (2 días)." },
