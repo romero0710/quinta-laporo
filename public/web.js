@@ -108,7 +108,7 @@
     if (estado.modo === "pernocte") {
       ayuda.textContent = !estado.desde ? "Tocá el día que llegás." : !estado.hasta ? "Ahora tocá el día que te vas." : "Tocá otra fecha para empezar de nuevo.";
     } else {
-      ayuda.textContent = !estado.desde ? "Tocá el día que venís." : !estado.hasta ? "Si son varios días, tocá el último." : "Tocá otra fecha para empezar de nuevo.";
+      ayuda.textContent = !estado.desde ? "Tocá el día que venís." : "Tocá otro día para cambiarlo. Para quedarte varios días, elegí Quedarse a dormir.";
     }
   }
 
@@ -123,7 +123,11 @@
       const b = e.target.closest("[data-fecha]");
       if (!b || b.disabled) return;
       const f = b.dataset.fecha;
-      if (!estado.desde || estado.hasta || f < estado.desde) {
+      // Pasar el día es siempre un solo día: cada toque elige ese día.
+      if (estado.modo === "dia") {
+        estado.desde = f;
+        estado.hasta = f;
+      } else if (!estado.desde || estado.hasta || f < estado.desde) {
         estado.desde = f;
         estado.hasta = null;
       } else if (f === estado.desde) {
@@ -146,6 +150,7 @@
       estado.modo = b.dataset.modo;
       document.querySelectorAll("[data-modo]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
       if (estado.modo === "pernocte" && estado.hasta === estado.desde) estado.hasta = null;
+      if (estado.modo === "dia" && estado.desde) estado.hasta = estado.desde;
       dibujar();
       textoAyuda();
       cotizar();
