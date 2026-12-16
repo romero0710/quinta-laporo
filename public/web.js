@@ -458,3 +458,29 @@
   visor.querySelector(".visor__cerrar").addEventListener("click", () => visor.close());
   visor.addEventListener("click", (e) => { if (e.target === visor) visor.close(); });
 })();
+
+// ---------- Videos que se mueven solos, sin sonido: al pasar el mouse (compu) o al quedar a la vista (celu) ----------
+(function () {
+  const clips = [...document.querySelectorAll(".clip")];
+  if (!clips.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const mover = (c, si) => {
+    const v = c.querySelector(".clip__vista");
+    if (!v) return;
+    if (si) {
+      if (!v.getAttribute("src")) v.src = v.dataset.src;
+      v.play().then(() => c.classList.add("clip--moviendo")).catch(() => {});
+    } else {
+      v.pause();
+      c.classList.remove("clip--moviendo");
+    }
+  };
+  if (window.matchMedia("(hover: hover)").matches) {
+    clips.forEach((c) => {
+      c.addEventListener("mouseenter", () => mover(c, true));
+      c.addEventListener("mouseleave", () => mover(c, false));
+    });
+  } else if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => mover(e.target, e.intersectionRatio > 0.7)), { threshold: [0, 0.7, 1] });
+    clips.forEach((c) => io.observe(c));
+  }
+})();

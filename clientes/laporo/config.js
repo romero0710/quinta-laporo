@@ -89,6 +89,7 @@ module.exports = {
       { src: "images/detalle.jpg", alt: "Mate de la Quinta La Poro" },
     ],
     videos: [
+      { src: "videos/recorrido.mp4", poster: "videos/recorrido.jpg", titulo: "Recorrido en 30 segundos", vertical: true },
       { src: "videos/parque.mp4", poster: "videos/parque.jpg", titulo: "El parque" },
       { src: "videos/quincho-interior.mp4", poster: "videos/quincho-interior.jpg", titulo: "El quincho por dentro", vertical: true },
       { src: "videos/deck-quincho.mp4", poster: "videos/deck-quincho.jpg", titulo: "El deck del quincho", vertical: true },
