@@ -48,7 +48,7 @@ module.exports = {
   // En los textos se puede usar {pernocte}, {dia}, {maxDia}, {maxPernocte}, {entrada}, {salida}, {sena}, {deposito}, {extra}.
   web: {
     // Colores: acento = botones y días elegidos; suave = fondo; tinta = textos y bloques oscuros.
-    tema: { acento: "#c94f27", acentoOscuro: "#a63d1a", suave: "#f4eee1", tinta: "#1f3d2c" },
+    tema: { acento: "#5b6641", acentoOscuro: "#454e30", suave: "#f6f5ef", tinta: "#22271c" },
     frase: "Pileta, pasto y parrilla para todo el grupo",
     bajada: "Casa quinta con pileta grande y parque de 2.000 m², en una zona de quintas tranquila. Para pasar el día o quedarse a dormir.",
     descripcion: [
