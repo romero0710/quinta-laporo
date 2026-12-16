@@ -13,7 +13,8 @@ clientes/
 
 ## Web pública
 Es una sola plantilla para todos (`lib/web.js`, `public/web.css`, `public/web.js`). Lo propio de cada casa va en
-`config.js`, dentro de `web`: colores, frase de portada, textos, fotos, videos, comodidades, reglas, ubicación y redes.
+`config.js`, dentro de `web`: colores, frase de portada, textos, fotos, videos (con `poster`, una foto del video),
+`incluye` (tarjetas con dibujito, ver `lib/iconos.js`), `comodidades` (pestañas con `foto`), reglas, ubicación y redes.
 Precios, capacidad, horarios, seña, depósito y fechas ocupadas salen solos de "Mi alojamiento" y de las reservas,
 así que no hay que tocar la web cuando cambian. La calculadora usa `/api/calendario?mes=AAAA-MM` y `/api/disponibilidad`.
 Si un cliente no tiene `web` en su config, su copia muestra solo el panel.

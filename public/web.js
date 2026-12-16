@@ -17,8 +17,7 @@
   const coti = document.getElementById("cotizacion");
   const inputPersonas = document.getElementById("personas");
   const consultar = document.getElementById("consultar");
-  const pieMovil = document.getElementById("pie-movil");
-  const piePrecio = document.getElementById("pie-movil-precio");
+  const piePrecio = document.getElementById("flotante-texto");
   const textoPieInicial = piePrecio ? piePrecio.innerHTML : "";
 
   const estado = {
@@ -108,7 +107,7 @@
     if (estado.modo === "pernocte") {
       ayuda.textContent = !estado.desde ? "Tocá el día que llegás." : !estado.hasta ? "Ahora tocá el día que te vas." : "Tocá otra fecha para empezar de nuevo.";
     } else {
-      ayuda.textContent = !estado.desde ? "Tocá el día que venís." : !estado.hasta ? "Si son varios días, tocá el último." : "Tocá otra fecha para empezar de nuevo.";
+      ayuda.textContent = !estado.desde ? "Tocá el día que venís." : "Tocá otro día para cambiarlo. Para quedarte varios días, elegí Quedarse a dormir.";
     }
   }
 
@@ -123,7 +122,11 @@
       const b = e.target.closest("[data-fecha]");
       if (!b || b.disabled) return;
       const f = b.dataset.fecha;
-      if (!estado.desde || estado.hasta || f < estado.desde) {
+      // Pasar el día es siempre un solo día: cada toque elige ese día.
+      if (estado.modo === "dia") {
+        estado.desde = f;
+        estado.hasta = f;
+      } else if (!estado.desde || estado.hasta || f < estado.desde) {
         estado.desde = f;
         estado.hasta = null;
       } else if (f === estado.desde) {
@@ -146,6 +149,7 @@
       estado.modo = b.dataset.modo;
       document.querySelectorAll("[data-modo]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
       if (estado.modo === "pernocte" && estado.hasta === estado.desde) estado.hasta = null;
+      if (estado.modo === "dia" && estado.desde) estado.hasta = estado.desde;
       dibujar();
       textoAyuda();
       cotizar();
@@ -293,15 +297,7 @@
       <p class="coti__horario">${esc(horario)}${D.extra ? " Menores de 3 no pagan extra." : ""}</p>
       ${notaAjuste ? `<p class="coti__aviso">${esc(notaAjuste)}</p>` : ""}`;
     linkWhatsApp(`${base} ${rango}, para ${p} personas, para ${queHacer}. En la web me dio ${plata(r.total)}. ¿Está disponible?`);
-    pie(`Total <strong>${plata(r.total)}</strong><br>${esc(rango.replace(/^el /, ""))}`);
-  }
-
-  // ---------- Barra fija del celular: se esconde cuando la calculadora está a la vista ----------
-  const reservar = document.getElementById("reservar");
-  if (pieMovil && reservar && "IntersectionObserver" in window) {
-    new IntersectionObserver((entradas) => {
-      for (const en of entradas) pieMovil.classList.toggle("pie-movil--oculto", en.isIntersecting);
-    }, { threshold: 0.15 }).observe(reservar);
+    pie(`Total <strong>${plata(r.total)}</strong><br>${esc(rango.replace(/^el /, ""))}, ${p} ${p === 1 ? "persona" : "personas"}`);
   }
 
   textoAyuda();
@@ -346,4 +342,145 @@
     if (Math.abs(dx) > 40) mostrar(actual + (dx < 0 ? 1 : -1));
     x0 = null;
   });
+})();
+
+// ---------- Panel de la calculadora: se abre con el botón fijo y con "Calcular precio" ----------
+(function () {
+  const panel = document.getElementById("reservar");
+  const flotante = document.getElementById("flotante");
+  if (!panel || typeof panel.showModal !== "function") return;
+  const abrir = () => {
+    if (!panel.open) panel.showModal();
+    if (flotante) flotante.setAttribute("aria-expanded", "true");
+  };
+  document.querySelectorAll("[data-abrir-reserva]").forEach((b) => b.addEventListener("click", abrir));
+  document.querySelectorAll("[data-cerrar-reserva]").forEach((b) => b.addEventListener("click", () => panel.close()));
+  panel.addEventListener("close", () => { if (flotante) flotante.setAttribute("aria-expanded", "false"); });
+  // Tocar afuera de la tarjeta cierra el panel.
+  panel.addEventListener("click", (e) => {
+    const r = panel.getBoundingClientRect();
+    const dentro = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!dentro) panel.close();
+  });
+  if (location.hash === "#reservar") abrir();
+})();
+
+// ---------- Barra: transparente sobre la portada, sólida al bajar ----------
+(function () {
+  const barra = document.getElementById("barra");
+  const portada = document.querySelector(".portada");
+  if (!barra || !portada) return;
+  const revisar = () => barra.classList.toggle("barra--solida", window.scrollY > portada.offsetHeight - barra.offsetHeight - 10);
+  window.addEventListener("scroll", revisar, { passive: true });
+  window.addEventListener("resize", revisar);
+  revisar();
+})();
+
+// ---------- Carriles (fotos, reseñas, videos): la ruedita del mouse los mueve de costado ----------
+(function () {
+  document.querySelectorAll("[data-carril]").forEach((c) => {
+    const pista = c.querySelector(".carril__pista");
+    const ant = c.querySelector(".carril__flecha--ant");
+    const sig = c.querySelector(".carril__flecha--sig");
+    const flechas = () => {
+      const max = pista.scrollWidth - pista.clientWidth;
+      if (ant) ant.hidden = pista.scrollLeft <= 2;
+      if (sig) sig.hidden = pista.scrollLeft >= max - 2;
+    };
+    const paso = () => Math.max(240, pista.clientWidth * 0.8);
+    if (ant) ant.addEventListener("click", () => pista.scrollBy({ left: -paso(), behavior: "smooth" }));
+    if (sig) sig.addEventListener("click", () => pista.scrollBy({ left: paso(), behavior: "smooth" }));
+    pista.addEventListener("scroll", flechas, { passive: true });
+    window.addEventListener("resize", flechas);
+    // La ruedita (vertical) mueve el carril de costado; al llegar a una punta, la página sigue bajando normal.
+    pista.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = pista.scrollWidth - pista.clientWidth;
+      if (max <= 0) return;
+      const yendo = e.deltaY > 0 ? pista.scrollLeft < max - 1 : pista.scrollLeft > 1;
+      if (!yendo) return;
+      e.preventDefault();
+      pista.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    }, { passive: false });
+    pista.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { pista.scrollBy({ left: paso(), behavior: "smooth" }); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { pista.scrollBy({ left: -paso(), behavior: "smooth" }); e.preventDefault(); }
+    });
+    flechas();
+    window.addEventListener("load", flechas);
+  });
+})();
+
+// ---------- Pestañas de los espacios (Afuera, Quincho, La casa) ----------
+(function () {
+  const lista = document.querySelector(".espacios__pestanas");
+  if (!lista) return;
+  const pestanas = [...lista.querySelectorAll('[role="tab"]')];
+  const elegir = (t) => {
+    pestanas.forEach((x) => {
+      const activa = x === t;
+      x.setAttribute("aria-selected", String(activa));
+      x.tabIndex = activa ? 0 : -1;
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !activa;
+    });
+  };
+  pestanas.forEach((t, i) => {
+    t.addEventListener("click", () => elegir(t));
+    t.addEventListener("keydown", (e) => {
+      const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!n) return;
+      const otra = pestanas[(i + n + pestanas.length) % pestanas.length];
+      elegir(otra);
+      otra.focus();
+    });
+  });
+})();
+
+// ---------- Visor de videos: se abre grande y con sonido ----------
+(function () {
+  const visor = document.getElementById("visor-video");
+  const datos = document.getElementById("videos-datos");
+  if (!visor || !datos || typeof visor.showModal !== "function") return;
+  const videos = JSON.parse(datos.textContent);
+  const video = visor.querySelector("video");
+  const pie = visor.querySelector("figcaption");
+  document.querySelectorAll("[data-video]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const v = videos[Number(b.dataset.video)];
+      if (!v) return;
+      video.src = v.src;
+      pie.textContent = v.titulo;
+      visor.showModal();
+      video.play().catch(() => {});
+    });
+  });
+  visor.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); });
+  visor.querySelector(".visor__cerrar").addEventListener("click", () => visor.close());
+  visor.addEventListener("click", (e) => { if (e.target === visor) visor.close(); });
+})();
+
+// ---------- Videos que se mueven solos, sin sonido: al pasar el mouse (compu) o al quedar a la vista (celu) ----------
+(function () {
+  const clips = [...document.querySelectorAll(".clip")];
+  if (!clips.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const mover = (c, si) => {
+    const v = c.querySelector(".clip__vista");
+    if (!v) return;
+    if (si) {
+      if (!v.getAttribute("src")) v.src = v.dataset.src;
+      v.play().then(() => c.classList.add("clip--moviendo")).catch(() => {});
+    } else {
+      v.pause();
+      c.classList.remove("clip--moviendo");
+    }
+  };
+  if (window.matchMedia("(hover: hover)").matches) {
+    clips.forEach((c) => {
+      c.addEventListener("mouseenter", () => mover(c, true));
+      c.addEventListener("mouseleave", () => mover(c, false));
+    });
+  } else if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => mover(e.target, e.intersectionRatio > 0.7)), { threshold: [0, 0.7, 1] });
+    clips.forEach((c) => io.observe(c));
+  }
 })();
