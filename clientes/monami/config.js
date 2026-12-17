@@ -53,6 +53,8 @@ module.exports = {
   faq: [],
   // Web pública (plantilla común, lib/web.js). Ver la explicación en clientes/laporo/config.js.
   web: {
+    // Google Search Console (cuenta de la agencia): etiqueta de verificación, no es secreta.
+    googleVerificacion: "dOWcqBYOQEaPP1gczn1kJd00ww1H0NOFlr0XavyDs9I",
     tema: { acento: "#a85f1c", acentoOscuro: "#874a12", suave: "#f2efe4", tinta: "#1f3a2c" },
     frase: "Tu casa en el verde, a una hora de CABA",
     bajada: "Casa quinta entera para hasta 12 personas en Parada Robles, Exaltación de la Cruz. A una hora de CABA y de zona oeste.",
