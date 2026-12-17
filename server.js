@@ -53,6 +53,7 @@ app.use(["/admin.html", "/admin.js", "/admin-chats.js", "/admin-alojamiento.js",
 // las copias de otros clientes sirven su propia web si tienen clientes/<id>/public, y del resto solo el panel.
 const CLIENTE = require("./lib/cliente");
 const web = require("./lib/web");
+const visitas = require("./lib/visitas");
 const publicCliente = path.join(__dirname, "clientes", CLIENTE.id, "public");
 app.get("/admin.html", (req, res) => {
   const html = fs.readFileSync(path.join(__dirname, "public", "admin.html"), "utf8");
@@ -66,6 +67,16 @@ app.get(["/", "/index.html"], (req, res, next) => {
   if (!web.activa()) return CLIENTE.id === "laporo" ? next() : res.redirect("/admin.html");
   res.set("Cache-Control", "no-cache");
   res.type("html").send(web.render({ protocol: req.protocol, get: (h) => req.get(h), ocupadas: readOccupied() }));
+  visitas.registrarVista(req);
+});
+// Para Google: qué puede leer (no el panel ni la API) y la lista de páginas.
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(`User-agent: *\nDisallow: /admin.html\nDisallow: /api/\n${web.activa() ? `Sitemap: ${req.protocol}://${req.get("host")}/sitemap.xml\n` : ""}`);
+});
+app.get("/sitemap.xml", (req, res, next) => {
+  if (!web.activa()) return next();
+  const base = `${req.protocol}://${req.get("host")}`;
+  res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq></url></urlset>\n`);
 });
 if (CLIENTE.id === "laporo") {
   app.use(express.static(path.join(__dirname, "public")));
@@ -220,6 +231,12 @@ app.get("/api/calendario", (req, res) => {
   res.status(r.ok ? 200 : 400).json(r);
 });
 
+// La web avisa cuando alguien calcula un precio o toca WhatsApp (se cuenta una vez por persona y por día).
+app.post("/api/evento", (req, res) => {
+  visitas.registrarEvento(req, String((req.body || {}).tipo || ""));
+  res.status(204).end();
+});
+
 // Para el monitor externo (UptimeRobot): 200 si todo anda, 503 si la IA del bot está fallando.
 app.get("/api/salud", (req, res) => {
   const estado = bot.estadoSalud();
@@ -269,6 +286,21 @@ app.post("/api/occupied", checkAuth, (req, res) => {
   }
   const saved = writeOccupied(occupied);
   res.json({ ok: true, occupied: saved });
+});
+
+// Página no encontrada y errores: con el diseño de la web para la gente, en JSON para la API.
+const quiereHtml = (req) => req.method === "GET" && !req.path.startsWith("/api/") && req.accepts(["html", "json"]) === "html";
+app.use((req, res) => {
+  if (quiereHtml(req)) return res.status(404).type("html").send(web.renderError(404));
+  res.status(404).json({ ok: false, error: "No encontrado" });
+});
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error("[error]", req.method, req.path, err && err.stack ? err.stack : err);
+  const codigo = err && (err.status || err.statusCode) >= 400 && (err.status || err.statusCode) < 500 ? err.status || err.statusCode : 500;
+  if (res.headersSent) return;
+  if (quiereHtml(req)) return res.status(codigo).type("html").send(web.renderError(codigo));
+  res.status(codigo).json({ ok: false, error: codigo === 500 ? "Error del servidor" : "Pedido inválido" });
 });
 
 app.listen(PORT, () => {

@@ -146,6 +146,8 @@ function calcularMes(mes, convs, avisos, hastaDia = null) {
   }
 
   r.por_anuncio = [...anuncios.values()].sort((a, b) => (a.id ? 0 : 1) - (b.id ? 0 : 1) || b.consultas - a.consultas);
+  // Visitas a la web pública (lib/visitas.js), mismo período.
+  r.web = require("../lib/visitas").delMes(mes, hastaDia);
   return r;
 }
 
