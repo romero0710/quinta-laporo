@@ -18,6 +18,8 @@ Es una sola plantilla para todos (`lib/web.js`, `public/web.css`, `public/web.js
 Precios, capacidad, horarios, seña, depósito y fechas ocupadas salen solos de "Mi alojamiento" y de las reservas,
 así que no hay que tocar la web cuando cambian. La calculadora usa `/api/calendario?mes=AAAA-MM` y `/api/disponibilidad`.
 Si un cliente no tiene `web` en su config, su copia muestra solo el panel.
+Google Search Console: el sitio se agrega como "Prefijo de la URL" en la cuenta de Google de la agencia y se verifica con
+`web.googleVerificacion` (la etiqueta meta de Google; es la misma para todos los sitios de esa cuenta).
 
 ## Sumar un cliente nuevo
 1. Copiar `clientes/laporo/` a `clientes/<id>/` y cambiar `config.js` y `prompt.js` con los datos del cliente.
