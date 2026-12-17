@@ -110,6 +110,7 @@ module.exports = {
       { titulo: "Mascotas", texto: "Son bienvenidas." },
     ],
     ubicacion: {
+      localidad: "Parada Robles", // para Google; la dirección exacta no se publica
       texto: "Zona de quintas, segura y tranquila. La dirección exacta te la pasamos al reservar.",
       mapa: "https://www.google.com/maps?q=-34.3857363,-59.1070159&z=15&output=embed",
       link: "https://maps.app.goo.gl/NPRU7kQhGvFF2T6L8",

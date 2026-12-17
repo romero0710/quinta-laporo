@@ -87,6 +87,18 @@
       }),
     );
 
+    // Web pública: cuántos entraron, cuántos calcularon precio y cuántos tocaron WhatsApp.
+    const w = r.web || { visitas: 0, personas: 0, calculos: 0, whatsapp: 0, fuentes: {} };
+    const tituloWeb = el("h3", "resumen__titulo", "Tu web");
+    const cuadrosWeb = el("div", "stats");
+    cuadrosWeb.append(
+      stat("Personas que entraron", w.personas, { anterior: ant((x) => x.web && x.web.personas), detalle: `${num(w.visitas)} ${w.visitas === 1 ? "visita" : "visitas"} en total` }),
+      stat("Calcularon el precio", w.calculos, { anterior: ant((x) => x.web && x.web.calculos), detalle: `${pct(w.calculos, w.personas)} de los que entraron` }),
+      stat("Tocaron WhatsApp", w.whatsapp, { anterior: ant((x) => x.web && x.web.whatsapp), detalle: `${pct(w.whatsapp, w.personas)} de los que entraron`, destacado: true }),
+    );
+    const fuentes = Object.entries(w.fuentes || {}).sort((a, b) => b[1] - a[1]);
+    const deDonde = el("p", "hint", fuentes.length ? "De dónde vinieron: " + fuentes.map(([f, n]) => `${f} ${n}`).join(" · ") : "Todavía no hay visitas registradas este mes.");
+
     const avisos = el("p", "hint");
     avisos.textContent = `Avisos del mes: ${r.avisos.reservar} reservar · ${r.avisos.visitar} visitar · ${r.avisos.consulta} consulta · ` +
       `${r.avisos.descuento} descuento · ${r.avisos.queja} queja`;
@@ -120,7 +132,7 @@
     }
     const nota = el("p", "hint", "Los anuncios se empiezan a registrar desde esta versión del panel: las charlas anteriores aparecen como \"Sin anuncio\".");
 
-    bodyEl.replaceChildren(comparacion, cuadros, avisos, titulo, wrap, nota);
+    bodyEl.replaceChildren(comparacion, cuadros, avisos, tituloWeb, cuadrosWeb, deDonde, titulo, wrap, nota);
   }
 
   // Ingresos del mes: sale de las reservas (señas y saldos cobrados), no de lo que cotizó el bot.

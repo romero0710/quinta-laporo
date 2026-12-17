@@ -8,3 +8,5 @@ data/feriados-auto.json
 data/reservas.json
 data/reservas.json.tmp
 data/comprobantes/
+data/visitas.json
+data/visitas.json.tmp

@@ -4,6 +4,14 @@
   const D = JSON.parse(document.getElementById("datos").textContent);
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const DSEM = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+  const avisar = (tipo) => {
+    try {
+      const cuerpo = new Blob([JSON.stringify({ tipo })], { type: "application/json" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/evento", cuerpo))) fetch("/api/evento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo }), keepalive: true });
+    } catch (e) { /* contar visitas nunca debe romper la página */ }
+  };
+  // Cualquier link a WhatsApp de la página cuenta como consulta.
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href^="https://wa.me/"]')) avisar("whatsapp"); });
   const plata = (n) => "$" + Math.round(n).toLocaleString("es-AR");
   const corto = (n) => (n >= 1000000 ? (n / 1000000).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + "M" : String(Math.round(n / 1000)));
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -297,6 +305,7 @@
       <p class="coti__horario">${esc(horario)}${D.extra ? " Menores de 3 no pagan extra." : ""}</p>
       ${notaAjuste ? `<p class="coti__aviso">${esc(notaAjuste)}</p>` : ""}`;
     linkWhatsApp(`${base} ${rango}, para ${p} personas, para ${queHacer}. En la web me dio ${plata(r.total)}. ¿Está disponible?`);
+    avisar("calculo");
     pie(`Total <strong>${plata(r.total)}</strong><br>${esc(rango.replace(/^el /, ""))}, ${p} ${p === 1 ? "persona" : "personas"}`);
   }
 

@@ -100,6 +100,7 @@ module.exports = {
       { titulo: "Mascotas", texto: "Son bienvenidas, sin manchas en las paredes ni residuos dentro de la casa." },
     ],
     ubicacion: {
+      localidad: "Parada Robles", // para Google; la dirección exacta no se publica
       texto: "Barrio Parque Parada Robles, Exaltación de la Cruz, zona norte. A una hora de CABA y de zona oeste.",
       link: "https://maps.app.goo.gl/eBwRsNeEfQD8yKqM8",
     },
