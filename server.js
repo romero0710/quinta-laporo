@@ -1,6 +1,8 @@
 try { require("dotenv").config(); } catch (e) { /* dotenv opcional */ }
 // La app "router" de la agencia usa este mismo repo con MODO=router: solo reparte los avisos de Meta (ver router.js).
 if (process.env.MODO === "router") return require("./router");
+// La app "fogon" (web de la agencia) usa MODO=agencia: solo sirve la landing de agencia/web (ver agencia.js).
+if (process.env.MODO === "agencia") return require("./agencia");
 const express = require("express");
 const crypto = require("crypto");
 const fs = require("fs");
