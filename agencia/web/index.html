@@ -303,6 +303,11 @@ footer .sp{margin-left:auto}
 .res b{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.03em;line-height:1}
 .res s{color:var(--mute);font-size:20px;font-weight:600}
 .res span{font-size:14px;color:var(--mute);flex-basis:100%}
+/* keywords in titles: lime on dark grounds, lime marker on light ones, blue bar on lime */
+.kl{color:var(--lime)}
+.km{--mk:light-dark(#cbff03,transparent);color:light-dark(#171717,#cbff03);background:linear-gradient(transparent 58%,var(--mk) 58%,var(--mk) 92%,transparent 92%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-theme=light] .km{--mk:#cbff03;color:#171717}:root[data-theme=dark] .km{--mk:transparent;color:#cbff03}
+.kb{background:linear-gradient(transparent 66%,#1800ad 66%,#1800ad 88%,transparent 88%);color:#171717;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -372,7 +377,7 @@ footer .sp{margin-left:auto}
 
 <section class="pains" aria-labelledby="pain-h">
  <div class="wrap">
-  <div><h2 id="pain-h">La consulta que espera respuesta, reserva en otro lado.</h2><p class="lead">El huésped le escribe a varias quintas a la vez, muchas veces de noche. Gana la que contesta primero, con un precio claro.</p></div>
+  <div><h2 id="pain-h">La consulta que espera respuesta, <span class="kl">reserva en otro lado.</span></h2><p class="lead">El huésped le escribe a varias quintas a la vez, muchas veces de noche. Gana la que contesta primero, con un precio claro.</p></div>
   <ul>
    <li><h3>Mensajes a toda hora</h3><p>Llegan por WhatsApp, Instagram y Facebook, también los fines de semana.</p></li>
    <li><h3>Las mismas preguntas todos los días</h3><p>Precio, capacidad, mascotas, horarios. Contestarlas a mano se come horas.</p></li>
@@ -383,7 +388,7 @@ footer .sp{margin-left:auto}
 
 <section id="demo" class="demo">
  <div class="wrap">
-  <h2>Todo lo que hace falta para alquilar más, en un solo lugar</h2>
+  <h2>Todo lo que hace falta para <span class="km">alquilar más</span>, en un solo lugar</h2>
   <p class="lead">Elegí una parte y mirala funcionando. Es el mismo sistema que usa hoy La Poro.</p>
   <div class="tabs" role="tablist" aria-label="Partes del sistema">
    <button role="tab" id="t-web" aria-controls="p-web" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Tu web</button>
@@ -394,7 +399,7 @@ footer .sp{margin-left:auto}
 
   <div class="pane" id="p-web" role="tabpanel" aria-labelledby="t-web">
    <div>
-    <h3>Una web que cotiza sola</h3>
+    <h3>Una web que <span class="km">cotiza sola</span></h3>
     <p>El cliente elige los días en el calendario, ve el precio y te escribe con todo ya cargado.</p>
     <ul class="checks">
      <li>Calendario con los días ocupados y el precio de cada día</li>
@@ -407,7 +412,7 @@ footer .sp{margin-left:auto}
 
   <div class="pane" id="p-ia" role="tabpanel" aria-labelledby="t-ia" hidden>
    <div>
-    <h3>Preguntale lo que te preguntan a vos</h3>
+    <h3>Preguntale lo que <span class="km">te preguntan a vos</span></h3>
     <p>Aprende tus precios, reglas y respuestas. Contesta como contestarías vos, a cualquier hora, y te pasa al cliente cuando está listo.</p>
     <ul class="checks">
      <li>Nunca inventa precios: usa tu lista oficial</li>
@@ -426,7 +431,7 @@ footer .sp{margin-left:auto}
 
   <div class="pane" id="p-panel" role="tabpanel" aria-labelledby="t-panel" hidden>
    <div>
-    <h3>Cada reserva, de la consulta a la devolución del depósito</h3>
+    <h3>Cada reserva, <span class="km">de la consulta a la devolución</span> del depósito</h3>
     <p>Cuando alguien pide reservar se arma la ficha sola. Vos la movés de etapa con un toque.</p>
     <ul class="checks">
      <li>Te avisa qué señas vencen y qué depósitos hay que devolver</li>
@@ -450,7 +455,7 @@ footer .sp{margin-left:auto}
 
   <div class="pane" id="p-num" role="tabpanel" aria-labelledby="t-num" hidden>
    <div>
-    <h3>Sabés cuánto te rinde cada peso de anuncios</h3>
+    <h3>Sabés <span class="km">cuánto te rinde</span> cada peso de anuncios</h3>
     <p>El panel cuenta cuántas consultas entraron, cuántas pidieron reservar y de qué anuncio vino cada una.</p>
     <ul class="checks">
      <li>Lo cobrado, lo que falta cobrar y los depósitos en tu poder</li>
@@ -474,7 +479,7 @@ footer .sp{margin-left:auto}
 
 <section id="pasos">
  <div class="wrap">
-  <h2>De la primera charla a tu primera reserva</h2>
+  <h2>De la primera charla a <span class="km">tu primera reserva</span></h2>
   <p class="lead">En pocos días lo tenés andando. Vos nos contás cómo alquilás; del resto nos ocupamos nosotros.</p>
   <div class="steps" id="steps">
    <div class="fill" id="fill"></div>
@@ -520,7 +525,7 @@ footer .sp{margin-left:auto}
 
 <section class="why" id="por-que">
  <div class="wrap">
-  <div><h2>Por qué elegir Fogón</h2><p class="lead">No somos una empresa de software que descubrió las quintas. Somos dueños que necesitaban alquilar mejor.</p></div>
+  <div><h2>Por qué elegir <span class="kl">Fogón</span></h2><p class="lead">No somos una empresa de software que descubrió las quintas. Somos dueños que necesitaban alquilar mejor.</p></div>
   <ol>
    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><div><h3>Lo probamos con nuestra propia quinta</h3><p>Antes de ofrecerlo lo usamos para alquilar La Poro. Leímos nuestras charlas para entender qué hace que alguien reserve y qué hace que deje de contestar.</p></div></li>
    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><h3>Conexión oficial de Meta</h3><p>WhatsApp, Instagram y Messenger por la vía oficial, con la app aprobada por Meta. Nada de conexiones por QR que te pueden bloquear el número.</p></div></li>
@@ -532,12 +537,12 @@ footer .sp{margin-left:auto}
 
 <section id="casos">
  <div class="wrap">
-  <h2>Quintas que ya lo usan</h2>
+  <h2>Quintas que <span class="km">ya lo usan</span></h2>
   <div class="cases">
    <article class="case" id="c1">
     <div class="ph"><img src="/img/laporo.jpg" alt="Pileta y quincho de Quinta La Poro" loading="lazy"><span>Quinta La Poro</span></div>
     <div class="body">
-     <h3>De contestar al otro día a contestar en segundos</h3>
+     <h3>De contestar al otro día a <span class="km">contestar en segundos</span></h3>
      <div class="res"><s>5 a 28 horas</s><b>menos de 1 minuto</b><span>Tiempo hasta la primera respuesta, también de noche y los fines de semana.</span></div>
      <p class="who">Casa quinta para grupos de hasta 20 personas. Nuestro primer caso.</p>
      <div class="more" id="m1"><div>
@@ -550,7 +555,7 @@ footer .sp{margin-left:auto}
    <article class="case" id="c2">
     <div class="ph"><img src="/img/monami-hero.jpg" alt="Quinta Mon Ami" loading="lazy"><span>Quinta Mon Ami</span></div>
     <div class="body">
-     <h3>Atendiendo Instagram y Facebook desde el primer día</h3>
+     <h3>Atendiendo Instagram y Facebook <span class="km">desde el primer día</span></h3>
      <p class="who">Quinta familiar para grupos de hasta 12, solo con pernocte.</p>
      <div class="more" id="m2"><div>
       <div class="ab"><div><b>El desafío</b>Reglas propias: mínimo una noche, hasta 12 personas, y los dueños no usan WhatsApp.</div><div class="now"><b>Cómo quedó</b>El asistente sigue esas reglas, consulta con el dueño cuando son más, y los avisos le llegan por mail.</div></div>
@@ -565,7 +570,7 @@ footer .sp{margin-left:auto}
 
 <section class="faq" id="preguntas" style="padding-top:0">
  <div class="wrap">
-  <div><h2>Preguntas frecuentes</h2><p class="lead">Si tenés otra duda, la vemos juntos por WhatsApp.</p></div>
+  <div><h2>Preguntas <span class="km">frecuentes</span></h2><p class="lead">Si tenés otra duda, la vemos juntos por WhatsApp.</p></div>
   <div class="list">
    <details open><summary>¿El asistente confirma reservas o cobra señas?</summary><p>No. Responde, cotiza y toma los datos. La confirmación y el cobro de la seña quedan siempre en tus manos: te llega un aviso con todo armado.</p></details>
    <details><summary>¿Qué pasa si le preguntan algo que no sabe?</summary><p>No inventa. Avisa que lo va a consultar y te pasa la charla para que respondas vos.</p></details>
@@ -580,7 +585,7 @@ footer .sp{margin-left:auto}
 <div class="cta" id="contacto">
  <div class="wrap">
   <div class="box">
-   <div><h2>¿Cuántas consultas se te enfriaron este mes?</h2><p>Escribinos y te mostramos el sistema funcionando en una quinta de verdad. Sin compromiso.</p></div>
+   <div><h2>¿Cuántas consultas <span class="kb">se te enfriaron</span> este mes?</h2><p>Escribinos y te mostramos el sistema funcionando en una quinta de verdad. Sin compromiso.</p></div>
    <div><a class="btn" href="https://wa.me/5491153388237?text=Hola%2C%20vi%20la%20web%20de%20Fog%C3%B3n%20y%20quiero%20saber%20m%C3%A1s" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg>Escribinos por WhatsApp</a><small>+54 9 11 5338-8237 · te respondemos en el día</small></div>
   </div>
  </div>
