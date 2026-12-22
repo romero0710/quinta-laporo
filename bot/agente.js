@@ -231,7 +231,8 @@ const TOOLS = [
     description:
       `Corta la charla hasta mañana: el bot deja de responderle a esta persona por hoy y se le avisa a ${CLIENTE.dueno}. ` +
       "Usala solo cuando la persona lleva 3 mensajes seguidos que no tienen nada que ver con alquilar la quinta " +
-      "(bromas, insultos, pruebas, pedidos de otras cosas). Una consulta normal, aunque sea rara, no cuenta.",
+      "(bromas, insultos, pruebas, pedidos de otras cosas). Una consulta normal, aunque sea rara, no cuenta. " +
+      "Preguntar dónde queda, saludar, agradecer o despedirse son mensajes normales: nunca cortes por eso.",
     strict: true,
     input_schema: {
       type: "object",
@@ -340,6 +341,13 @@ async function ejecutarHerramienta(bloque, ctx) {
     return { ok: true, mensaje: "Aviso enviado a Lauti." };
   }
   if (bloque.name === "cortar_charla") {
+    // Freno: hacen falta al menos 3 mensajes de la persona en las últimas 24 h (contando el actual).
+    // El 21/12 cortó una charla de 2 mensajes ("De donde son" y "Gracias").
+    const dia = Date.now() - 24 * 3600000;
+    const mensajes = 1 + ctx.conv.turnos.filter((t) => t.role === "user" && t.ts && Date.parse(t.ts) > dia).length;
+    if (mensajes < 3) {
+      return { ok: false, error: "No corresponde cortar: la persona escribió muy pocos mensajes. No cortaste nada; respondele normal y seguí con la charla." };
+    }
     silenciar(ctx.conv, "fuera de tema");
     await avisar(ctx, "fuera de tema", `El bot dejó de responderle por hoy. ${input.resumen}`);
     return { ok: true, mensaje: "Listo: después de esta respuesta no le contestás más por hoy. Despedite en una sola burbuja corta: decile que por acá solo respondés consultas sobre la quinta." };
@@ -350,6 +358,9 @@ async function ejecutarHerramienta(bloque, ctx) {
 // A veces el modelo deja pegada una etiqueta interna (por ejemplo "antml:reasoning_effort>5</reasoning_effort>").
 // Un cliente nunca tiene que verla: se borra cualquier renglón con etiquetas de ese estilo.
 function limpiarTexto(texto) {
+  // Todo lo que escribe el modelo le llega a la persona: si deja una "nota interna" para el dueño, se corta desde ahí.
+  const nota = texto.search(/(\*\*|\()?\s*nota (interna|para (lauti|el dueño))|no se (le )?manda al cliente/i);
+  if (nota >= 0) texto = texto.slice(0, nota);
   return texto
     .split("\n")
     .filter((r) => !/<\/?[a-z_]+(:[a-z_]+)?[^<>]*>|\b[a-z]+:[a-z_]+>/i.test(r))
