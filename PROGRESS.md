@@ -118,6 +118,7 @@ Después abrir http://localhost:8791
 - Cambiar ADMIN_PASSWORD cuando quiera (editar env en Easypanel + redeploy).
 
 ## Log
+- 2026-12-22: cortar_charla exige al menos 3 mensajes de la persona en 24 h (cortó una charla de "De donde son" + "Gracias"); las "notas internas" que escriba el modelo se borran antes de mandar y el prompt dice que todo lo que escribe le llega a la persona.
 - 2026-12-10: La Poro: Navidad baja a $2.500.000 hasta 10 personas y $2.800.000 de 11 en adelante (de 16 a 20 durmiendo, más el adicional).
 - 2026-12-10: La Poro: Navidad cuesta $2.800.000 hasta 10 personas y $3.000.000 de 11 en adelante (preciosPorGrupo en el paquete). Año Nuevo sigue en $3.000.000.
 - 2026-12-04: Medir reservas. Avisos de "reservar" con estado (Pendiente / Confirmada / No se concretó) que marca el dueño, monto cotizado (la última cotización del bot en esa charla) y contador de pendientes en la pestaña. Cada charla guarda de qué anuncio vino (el "referral" de Meta: anuncios clic a WhatsApp, Messenger e Instagram). Pestaña nueva "Resumen del mes" (bot/resumen.js): charlas por canal, fuera de horario (22 a 8), curiosos, calificados, intervino el dueño, plata cotizada y confirmada, y por anuncio; compara con el mes anterior y baja CSV. El mail de aviso trae link directo a la charla (admin.html#chat=…), monto y anuncio.
