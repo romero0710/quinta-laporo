@@ -118,6 +118,7 @@ Después abrir http://localhost:8791
 - Cambiar ADMIN_PASSWORD cuando quiera (editar env en Easypanel + redeploy).
 
 ## Log
+- 2026-12-22: el bot pasa a Sonnet 5.6 (volver: CLAUDE_MODEL=claude-opus-5-5), la charla queda en caché hasta el último mensaje de la persona, y un freno de precios no deja mandar montos que no salgan de la lista, la calculadora o la charla (reintenta una vez; si insiste, avisa y no manda).
 - 2026-12-22: cortar_charla exige al menos 3 mensajes de la persona en 24 h (cortó una charla de "De donde son" + "Gracias"); las "notas internas" que escriba el modelo se borran antes de mandar y el prompt dice que todo lo que escribe le llega a la persona.
 - 2026-12-10: La Poro: Navidad baja a $2.500.000 hasta 10 personas y $2.800.000 de 11 en adelante (de 16 a 20 durmiendo, más el adicional).
 - 2026-12-10: La Poro: Navidad cuesta $2.800.000 hasta 10 personas y $3.000.000 de 11 en adelante (preciosPorGrupo en el paquete). Año Nuevo sigue en $3.000.000.

@@ -7,7 +7,9 @@ const armarPrompt = require("./prompt"); // se arma en cada mensaje con lo que e
 const { calcularDisponibilidad } = require("../lib/precios");
 const CLIENTE = require("../lib/cliente");
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+// Sonnet 5.6 desde el 2026-12-22 (Lauti: la mitad de precio que Opus 5.5). Para volver a Opus sin tocar código:
+// variable CLAUDE_MODEL=claude-opus-5-5 en Easypanel e Implementar.
+const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-6";
 const EFFORT = process.env.CLAUDE_EFFORT || "low";
 const MAX_TURNOS_GUARDADOS = 40; // turnos de texto que se recuerdan por persona
 // Una charla que se retoma después de varios días es una consulta nueva: lo anterior no se da por hecho,
@@ -369,6 +371,24 @@ function limpiarTexto(texto) {
     .trim();
 }
 
+// Montos en pesos escritos como "$350.000" o "$ 2.800.000".
+function montosEn(texto) {
+  return [...String(texto || "").matchAll(/\$\s?(\d{1,3}(?:\.\d{3})+|\d+)/g)].map((m) => Number(m[1].replace(/\./g, "")));
+}
+
+// Todos los números de un resultado de herramienta, más las sumas de cada campo de los días
+// (por ejemplo el adicional de todos los días junto), para aceptar "el adicional es $500.000".
+function numerosDeResultado(r, out = new Set()) {
+  if (typeof r === "number") out.add(r);
+  else if (Array.isArray(r)) {
+    r.forEach((x) => numerosDeResultado(x, out));
+    const sumas = {};
+    for (const x of r) if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (typeof v === "number") sumas[k] = (sumas[k] || 0) + v;
+    Object.values(sumas).forEach((v) => out.add(v));
+  } else if (r && typeof r === "object") Object.values(r).forEach((x) => numerosDeResultado(x, out));
+  return out;
+}
+
 // Recibe uno o más textos nuevos de la persona y devuelve la respuesta del bot,
 // o null si hoy el bot ya no le contesta a esta persona.
 async function responder(textosNuevos, ctx) {
@@ -418,6 +438,10 @@ async function responder(textosNuevos, ctx) {
   }
   if (messages.at(-1)?.role === "user") messages.at(-1).content += "\n\n" + textoUsuario;
   else messages.push({ role: "user", content: textoUsuario });
+  // Caché de la charla: marca hasta el último mensaje de la persona. La nota de abajo (fecha, canal) cambia,
+  // por eso va después de la marca. En la próxima respuesta esta parte se lee de la caché (5 min).
+  const ultimoUsuario = messages.at(-1);
+  ultimoUsuario.content = [{ type: "text", text: ultimoUsuario.content, cache_control: { type: "ephemeral" } }];
   const canal = ctx.canal || "WhatsApp";
   messages.push({ role: "system", content: `Hoy es ${fechaHoyArgentina()} (hora de Argentina). La persona escribe por ${canal}.` +
     (canal === "WhatsApp" ? "" : " Acá no se ve la negrita con asteriscos: escribí texto plano.") +
@@ -431,6 +455,11 @@ async function responder(textosNuevos, ctx) {
 
   let respuestaFinal = "";
   const acciones = [];
+  // Freno de precios: todo monto que diga el bot tiene que salir de la lista de precios, de la calculadora
+  // o de la charla. Si inventa uno, se le pide que use la calculadora; si insiste, no se manda y se avisa.
+  const prompt = armarPrompt();
+  const permitidos = new Set([...montosEn(prompt), ...conv.turnos.flatMap((t) => montosEn(t.text)), ...montosEn(textoUsuario)]);
+  let reintentoMonto = false;
   for (let vuelta = 0; vuelta < MAX_VUELTAS_HERRAMIENTAS; vuelta++) {
     const response = await getClient().beta.messages.create({
       model: MODEL,
@@ -438,7 +467,7 @@ async function responder(textosNuevos, ctx) {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: EFFORT },
-      system: [{ type: "text", text: armarPrompt(), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: prompt, cache_control: { type: "ephemeral" } }],
       tools: TOOLS,
       messages,
     });
@@ -448,11 +477,30 @@ async function responder(textosNuevos, ctx) {
       break;
     }
 
+    // Con herramientas estrictas el modelo a veces no logra armar un pedido válido: se descarta y se pide de nuevo.
+    if (response.stop_reason === "schema_enforcement_failed") continue;
+
     const textos = response.content.filter((b) => b.type === "text").map((b) => limpiarTexto(b.text)).filter(Boolean);
     const herramientas = response.content.filter((b) => b.type === "tool_use");
 
     if (response.stop_reason !== "tool_use" || herramientas.length === 0) {
-      respuestaFinal = textos.join("\n\n");
+      const texto = textos.join("\n\n");
+      const inventados = montosEn(texto).filter((n) => !permitidos.has(n));
+      if (inventados.length && !reintentoMonto) {
+        reintentoMonto = true;
+        console.warn("[bot] monto que no sale de la calculadora:", inventados.join(", "));
+        messages.push({ role: "assistant", content: response.content });
+        messages.push({ role: "user", content: [{ type: "text", text: "(mensaje del sistema, no de la persona)" }] });
+        messages.push({ role: "system", content: `Tu respuesta no se mandó: ${inventados.map((n) => "$" + n.toLocaleString("es-AR")).join(", ")} no sale de la lista de precios ni de la herramienta. Usá consultar_disponibilidad para el total y escribí de nuevo la respuesta completa para la persona, solo con montos que te dé la herramienta o la lista.` });
+        continue;
+      }
+      if (inventados.length) {
+        console.warn("[bot] monto inventado otra vez, no se manda:", inventados.join(", "));
+        await avisar(ctx, "consulta", `El bot iba a pasar un precio que no salió de la calculadora (${inventados.map((n) => "$" + n.toLocaleString("es-AR")).join(", ")}) y no lo mandó. Revisá la charla y respondé vos.`);
+        respuestaFinal = "Dame un momento que lo reviso y te respondo.";
+        break;
+      }
+      respuestaFinal = texto;
       break;
     }
 
@@ -468,6 +516,7 @@ async function responder(textosNuevos, ctx) {
         resultado = { ok: false, error: "No se pudo completar la consulta" };
       }
       acciones.push(notaDeAccion(bloque, resultado));
+      numerosDeResultado(resultado).forEach((n) => permitidos.add(n));
       resultados.push({
         type: "tool_result",
         tool_use_id: bloque.id,
