@@ -72,6 +72,25 @@
     chatMsg.className = "msg msg--error";
   }
 
+  const pendBtn = document.getElementById("responderPendientes");
+  const pendMsg = document.getElementById("pendientesMsg");
+  if (pendBtn) pendBtn.addEventListener("click", async () => {
+    pendBtn.disabled = true;
+    pendMsg.classList.remove("hidden");
+    try {
+      const r = await api("/api/admin/responder-pendientes", { method: "POST" });
+      pendMsg.className = "msg";
+      pendMsg.textContent = r.cantidad
+        ? `La IA está contestando ${r.cantidad} ${r.cantidad === 1 ? "charla" : "charlas"}. Tarda unos segundos por charla; las ves en Chats.`
+        : "No hay charlas de las últimas 23 h esperando respuesta.";
+    } catch (e) {
+      pendMsg.className = "msg msg--error";
+      pendMsg.textContent = "❌ " + e.message;
+    } finally {
+      pendBtn.disabled = false;
+    }
+  });
+
   function nombreDe(c) {
     return c.nombre || (c.canal === "WhatsApp" ? "+" + c.id : `Cliente de ${c.canal}`);
   }

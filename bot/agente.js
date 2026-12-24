@@ -84,6 +84,13 @@ function agregarTurnos(waId, turnos, cambios = {}) {
   return conv;
 }
 
+// Deja solo los primeros `cantidad` turnos (para volver a responder mensajes que quedaron sin respuesta).
+function recortarTurnos(waId, cantidad) {
+  const conv = leerConversacion(waId);
+  conv.turnos = conv.turnos.slice(0, cantidad);
+  guardarConversacion(conv);
+}
+
 // De qué anuncio (o publicación) vino la persona, según el "referral" que manda Meta. Se guarda el primero:
 // es el que trajo la charla. Si vuelve meses después por otro anuncio, se cuenta el nuevo.
 function guardarOrigen(waId, origen) {
@@ -539,6 +546,6 @@ async function responder(textosNuevos, ctx) {
 }
 
 module.exports = {
-  responder, avisar, leerConversacion, agregarTurnos, marcarUltimaNoEnviada, listarConversaciones, quitarSilencio,
+  responder, avisar, leerConversacion, recortarTurnos, agregarTurnos, marcarUltimaNoEnviada, listarConversaciones, quitarSilencio,
   leerAvisos, marcarEstadoAviso, guardarOrigen, montoDelResumen, ESTADOS, CONV_DIR,
 };
