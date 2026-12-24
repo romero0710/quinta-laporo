@@ -7,9 +7,9 @@ const armarPrompt = require("./prompt"); // se arma en cada mensaje con lo que e
 const { calcularDisponibilidad } = require("../lib/precios");
 const CLIENTE = require("../lib/cliente");
 
-// Sonnet 5.6 desde el 2026-12-22 (Lauti: la mitad de precio que Opus 5.5). Para volver a Opus sin tocar código:
-// variable CLAUDE_MODEL=claude-opus-5-5 en Easypanel e Implementar.
-const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-6";
+// Opus 5.5. El 2026-12-22 se probó Sonnet 5.6 y la API respondió 400 a los pedidos del bot (24/12): se volvió a Opus.
+// Para probar otro modelo sin tocar código: variable CLAUDE_MODEL en Easypanel e Implementar.
+const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.CLAUDE_EFFORT || "low";
 const MAX_TURNOS_GUARDADOS = 40; // turnos de texto que se recuerdan por persona
 // Una charla que se retoma después de varios días es una consulta nueva: lo anterior no se da por hecho,
