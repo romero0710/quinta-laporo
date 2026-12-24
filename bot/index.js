@@ -166,7 +166,7 @@ function estaPausado(convId) {
 function guardarSinResponder(convId, p) {
   if (!p?.textos?.length) return;
   clearTimeout(p.timer);
-  const ts = new Date().toISOString();
+  const ts = p.ts || new Date().toISOString(); // al reintentar se conserva la hora original del mensaje
   agente.agregarTurnos(convId, p.textos.map((text) => ({ role: "user", text, ts })), { nombre: p.nombre });
 }
 
@@ -196,6 +196,38 @@ function canalDe(convId) {
   return { canal: "whatsapp", destino: convId };
 }
 
+// Charlas que quedaron sin respuesta (por ejemplo, cuando la IA llegó al tope de gasto): lo último es de la
+// persona o la disculpa automática. Se quitan esos turnos y se vuelven a procesar como mensajes nuevos.
+// Solo las de las últimas 23 h: pasado el día Meta no deja escribirle a la persona. Las pausadas no se tocan.
+const VENTANA_PENDIENTES_MS = 23 * 3600000;
+function charlasSinResponder() {
+  const lista = [];
+  for (const c of agente.listarConversaciones()) {
+    if (estaPausado(c.id)) continue;
+    const turnos = agente.leerConversacion(c.id).turnos;
+    let corte = turnos.length;
+    while (corte > 0 && (turnos[corte - 1].role === "user" || turnos[corte - 1].text === DISCULPA)) corte--;
+    const textos = turnos.slice(corte).filter((t) => t.role === "user").map((t) => t.text);
+    const ultimo = turnos.filter((t) => t.role === "user").at(-1);
+    if (!textos.length || !ultimo?.ts || Date.now() - Date.parse(ultimo.ts) > VENTANA_PENDIENTES_MS) continue;
+    lista.push({ convId: c.id, corte, textos, nombre: c.nombre, ts: ultimo.ts });
+  }
+  return lista;
+}
+
+async function responderPendientes(lista = charlasSinResponder()) {
+  for (const { convId, corte, textos, nombre, ts } of lista) {
+    if (pendientes.has(convId) || enCurso.has(convId)) continue; // ya está contestando por su cuenta
+    agente.recortarTurnos(convId, corte);
+    const { canal, destino } = canalDe(convId);
+    pendientes.set(convId, { canal, destino, textos, nombre, ts, reintento: true });
+    if (!disculpados.has(convId)) disculpados.set(convId, Date.now()); // si vuelve a fallar, no se le repite la disculpa
+    const inicio = Date.now();
+    await procesar(convId);
+    if (salud.ultimoError?.ts >= inicio) break; // la IA sigue sin andar: no tiene sentido seguir con las demás
+  }
+}
+
 // Lauti responde desde el panel: se manda por el canal de la charla, queda guardado y el bot se pausa ahí.
 async function enviarManual(convId, texto) {
   const { canal, destino } = canalDe(convId);
@@ -218,7 +250,7 @@ async function procesar(convId) {
       if (!p.nombre && p.canal !== "whatsapp" && !agente.leerConversacion(convId).nombre) {
         p.nombre = await meta.obtenerNombre(p.destino, p.canal);
       }
-      await canal.marcarLeido(p.destino, p.ultimoId);
+      if (!p.reintento) await canal.marcarLeido(p.destino, p.ultimoId);
       let respuesta;
       try {
         respuesta = await agente.responder(p.textos, {
@@ -472,4 +504,4 @@ function crearRouter({ leerOcupadas }) {
   return router;
 }
 
-module.exports = { crearRouter, estadoSalud, botActivo, metaActivo, pausar, reanudar, pausadoHasta, canalDe, enviarManual, PAUSA_HUMANO_MS };
+module.exports = { charlasSinResponder, responderPendientes, crearRouter, estadoSalud, botActivo, metaActivo, pausar, reanudar, pausadoHasta, canalDe, enviarManual, PAUSA_HUMANO_MS };

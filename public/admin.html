@@ -602,7 +602,9 @@
       <section id="tab-avisos" class="hidden">
         <div class="tope">
           <div><h1>Avisos</h1><p>Lo que el asistente necesita que mires: pedidos de reserva, visitas y consultas que no supo responder.</p></div>
+          <button type="button" id="responderPendientes" class="btn" title="La IA contesta las charlas de las últimas 23 h que quedaron sin respuesta (por ejemplo, cuando se cortó). No toca las pausadas.">Que la IA conteste las charlas sin respuesta</button>
         </div>
+        <p id="pendientesMsg" class="msg hidden" role="status"></p>
         <div class="filtros" role="group" aria-label="Filtrar avisos">
         <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos<span></span></button>
         <button type="button" class="filtro" data-filtro="pendiente" aria-pressed="false">Reservas sin resolver<span></span></button>

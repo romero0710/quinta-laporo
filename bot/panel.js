@@ -106,6 +106,13 @@ function crearPanelRouter(requiereSesion) {
     res.json({ ok: true, ...estado(conv.waId) });
   });
 
+  // La IA contesta las charlas que quedaron sin respuesta. Responde al toque y las va contestando de a una.
+  router.post("/api/admin/responder-pendientes", (req, res) => {
+    const lista = bot.charlasSinResponder();
+    res.json({ ok: true, cantidad: lista.length });
+    bot.responderPendientes(lista).catch((e) => console.error("[bot] responder pendientes:", e.message));
+  });
+
   router.get("/api/admin/avisos", (req, res) => {
     res.json({ ok: true, avisos: agente.leerAvisos().slice(-100).reverse() });
   });
