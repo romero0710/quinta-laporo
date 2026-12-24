@@ -294,10 +294,15 @@ async function fallaIA(convId, p, canal, e) {
   }
   if (Date.now() - ultimoAvisoFalla > AVISO_FALLA_MS) {
     ultimoAvisoFalla = Date.now();
-    const sinCredito = /credit balance|billing/i.test(String(e?.message));
+    const msg = String(e?.message);
+    const sinCredito = /credit balance|billing/i.test(msg);
+    const tope = /usage limits/i.test(msg);
+    const vuelve = (msg.match(/regain access on (\d{4})-(\d{2})-(\d{2})/) || []).slice(1);
     await agente.avisar({ waId: convId, canal: canal.nombre, contacto: canal.contacto(p.destino), nombre: p.nombre, notificarLauti },
       "bot sin responder",
-      (sinCredito ? "Se terminó el crédito de Anthropic: cargá saldo en platform.claude.com (Billing). " : `La IA dio error (${salud.ultimoError.detalle}). `) +
+      (sinCredito ? "Se terminó el crédito de Anthropic: cargá saldo en platform.claude.com (Billing). "
+        : tope ? `Se llegó al tope de gasto mensual de la IA${vuelve.length ? ` (vuelve sola el ${vuelve[2]}/${vuelve[1]})` : ""}: subilo en platform.claude.com, Settings → Limits. `
+        : `La IA dio error (${String(salud.ultimoError.detalle).slice(0, 150)}). `) +
       "El bot no está contestando; esta persona recibió una disculpa y espera tu respuesta.");
   }
 }
