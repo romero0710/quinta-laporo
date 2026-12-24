@@ -118,6 +118,7 @@ Después abrir http://localhost:8791
 - Cambiar ADMIN_PASSWORD cuando quiera (editar env en Easypanel + redeploy).
 
 ## Log
+- 2026-12-24 PR #72: botón en Avisos para que la IA conteste las charlas sin respuesta de las últimas 23 h.
 - 2026-12-24: el aviso "bot sin responder" explica en una línea cuando es el tope de gasto mensual (y la fecha en que vuelve); otros errores se recortan a 150 caracteres.
 - 2026-12-24: el 400 no era Sonnet: era el tope de gasto mensual de la API (hasta el 1/1). Vuelve Sonnet 5.6 por defecto. Arreglado el mail de avisos ("CLIENTE.web.replace is not a function": la URL y los textos de la web usaban la misma clave; la URL ahora es `url`) y el link de la web de Mon Ami en su prompt.
 - 2026-12-24: vuelta a Opus 5.5 por defecto: con Sonnet 5.6 la API devolvía 400 (invalid_request_error) y el bot no respondía. La caché y el freno de precios siguen.
