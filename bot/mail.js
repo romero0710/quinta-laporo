@@ -28,7 +28,7 @@ const esc = (t) => String(t || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 async function enviarAviso(aviso) {
   if (!configurado()) return false;
-  const panel = process.env.PANEL_URL || (CLIENTE.web ? CLIENTE.web.replace(/\/+$/, "") + "/admin.html" : "");
+  const panel = process.env.PANEL_URL || (CLIENTE.url ? CLIENTE.url.replace(/\/+$/, "") + "/admin.html" : "");
   // El link abre el panel directo en esta charla (después de entrar con la clave, si hace falta).
   const link = panel && aviso.waId ? `${panel}#chat=${encodeURIComponent(aviso.waId)}` : panel;
   const quien = aviso.nombre || "Sin nombre";
