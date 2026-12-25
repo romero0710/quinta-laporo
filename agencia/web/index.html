@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fogón Digital · Web, asistente con IA y reservas para alojamientos</title>
+<meta name="description" content="Armamos la web de tu alojamiento, un asistente con IA que contesta WhatsApp, Instagram y Messenger al instante y un panel para manejar las reservas desde el celular.">
+<meta property="og:title" content="Fogón Digital · Que ninguna consulta de tu alojamiento quede sin respuesta">
+<meta property="og:description" content="Web, asistente con IA y panel de reservas para casas quintas, cabañas y alquileres temporarios.">
+<meta property="og:image" content="/img/laporo.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#171717">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f4f1,#121212);--sf:light-dark(#fff,#1c1c1c);--soft:light-dark(#f7f7f4,#181818);
+ --ink:light-dark(#171717,#f2f2ee);--mute:light-dark(#62625d,#a6a6a0);--line:light-dark(#e3e3dd,#2c2c2a);
+ --lime:#cbff03;--blue:light-dark(#1800ad,#8f84ff);--blue-soft:light-dark(#ebe8ff,#25213f);
+ --dark:#171717;--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:700}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font:600 15px Poppins,sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#171717}
+.btn.lime:hover{background:#bdf000}
+.btn:not(.lime):hover{background:var(--sf)}
+.btn svg{width:20px;height:20px}
+.muted{color:var(--mute)}
+section{padding:clamp(72px,10vw,128px) 0}
+h2{font-size:clamp(32px,4.4vw,52px);max-width:16ch}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:56ch;margin-top:18px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,#171717 92%,transparent);color:#fff;backdrop-filter:blur(10px);border-bottom:1px solid #2e2e2e}
+nav .wrap{display:flex;align-items:center;gap:28px;height:70px}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;text-decoration:none;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+nav .links{display:flex;gap:26px;margin-left:auto;font-size:15px;font-weight:500}
+nav .links a{text-decoration:none}
+nav .links a:hover{text-decoration:underline;text-underline-offset:5px}
+nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+@media(max-width:820px){nav .links{display:none}nav .btn{margin-left:auto}}
+@media(max-width:420px){nav .btn{padding:0 14px;font-size:13px}.logo{font-size:18px}}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,72px) 0 clamp(48px,6vw,80px);overflow:hidden;background:var(--dark);color:#fff}
+.hero .lead{color:#c9c9c3}.hero .btn:not(.lime){color:#fff;border-color:#555}.hero .btn:not(.lime):hover{background:#262626;border-color:#fff}.hero .proof{color:#b5b5ae}
+.hero h1{color:#fff}
+.hero .hl{color:var(--lime)}
+.hero .hl2{white-space:nowrap;background:linear-gradient(transparent 62%,#1800ad 62%,#1800ad 92%,transparent 92%);padding:0 .06em}
+.laptop,.phone{transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s,filter .9s}
+.laptop{transform-origin:0 50%;z-index:1}
+.phone{transform-origin:100% 100%;z-index:2}
+.stage.lap .laptop{transform:scale(1.14);z-index:3}
+.stage.lap .phone{transform:scale(.7);opacity:.85;filter:brightness(.8)}
+.stage:not(.lap) .laptop{transform:scale(.94);opacity:.8;filter:brightness(.8)}
+.stage{cursor:pointer}
+.swap{position:absolute;left:0;bottom:-6px;display:flex;gap:6px;z-index:4}
+.swap button{width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.swap button i{width:28px;height:6px;border-radius:99px;background:#444;transition:background .3s}
+.swap button[aria-pressed=true] i{background:var(--lime)}
+@media(max-width:960px){.swap{position:relative;bottom:auto;margin-top:8px}.stage.lap .laptop{transform:scale(1.04)}}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,5vw,64px);letter-spacing:-.035em;line-height:1.02}
+.hero .lead{margin-top:22px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.proof{display:flex;align-items:center;gap:12px;margin-top:28px;font-size:14px;color:var(--mute)}
+.proof img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.stage{position:relative;padding:20px 0 0;min-height:560px}
+.laptop{position:absolute;left:-10px;right:150px;top:40px}
+.screen{background:#2a2a28;border-radius:14px 14px 0 0;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+.screen .vp{aspect-ratio:16/10.4;overflow:hidden;border-radius:6px;background:#f4f4f1;position:relative}
+.base{height:14px;margin:0 -28px;background:linear-gradient(#d9d9d4,#b9b9b3);border-radius:0 0 18px 18px}
+.phone{position:absolute;right:0;bottom:0;width:min(280px,46%);background:#0c0c0c;border:1px solid #3a3a3a;border-radius:44px;padding:10px;box-shadow:0 40px 70px -30px rgba(0,0,0,.5)}
+.phone .scr{border-radius:35px;overflow:hidden;background:#efeae2;height:560px;display:flex;flex-direction:column;color:#171717}
+@media(max-width:960px){
+ .hero .wrap{grid-template-columns:1fr}
+ .stage{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding-top:8px}
+ .laptop{position:relative;right:auto;top:auto;width:92%;}
+ .phone{position:relative;width:min(290px,78%);margin:-200px 0 0 auto}
+}
+@media(max-width:560px){.laptop{width:100%}.phone{margin-top:-150px}.phone .scr{height:520px}}
+
+/* mini panel (scaled) */
+.mini{width:1100px;height:715px;transform-origin:0 0;display:flex;font-size:15px;color:#171717;background:#f4f4f1}
+.mini .side{width:220px;background:#171717;color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.mini .side b{font-size:20px;display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.mini .side b svg{width:22px;height:22px}
+.mini .house{background:#262626;border-radius:12px;padding:12px;font-size:13px;margin-bottom:12px}
+.mini .house i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px}
+.mini .it{padding:10px 12px;border-radius:12px;font-size:15px;display:flex;justify-content:space-between}
+.mini .it.on{background:var(--lime);color:#171717;font-weight:600}
+.mini .it span{background:#1800ad;color:#fff;border-radius:99px;font-size:12px;padding:0 8px}
+.mini main{flex:1;padding:28px 30px}
+.mini h4{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.mini .row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 16px}
+.mini .k{background:#fff;border-radius:18px;padding:16px 18px;font-size:13px;color:#62625d;border:1px solid #e6e6e1}
+.mini .k strong{display:block;font-size:30px;color:#171717;line-height:1.2}
+.mini .k.dk{background:#171717;color:#cfcfcf}.mini .k.dk strong{color:var(--lime)}
+.mini .card{background:#fff;border-radius:18px;border:1px solid #e6e6e1;padding:18px 20px}
+.mini .card h5{margin:0 0 6px;font-size:18px}
+.mini .av{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #eee;font-size:13px;color:#62625d}
+.mini .av div{flex:1}.mini .av b{color:#171717;font-size:15px;display:block}
+.mini .av em{font-style:normal;background:var(--lime);color:#171717;font-weight:600;border-radius:99px;padding:8px 16px;font-size:13px}
+.mini .av.new{animation:flash 1.6s ease 1;background:#f3ffc2;margin:0 -20px;padding:14px 20px;border-radius:12px}
+@keyframes flash{0%{opacity:0;transform:translateY(-8px)}30%{opacity:1;transform:none}}
+
+/* chat */
+.chat-top{background:#171717;color:#fff;padding:34px 16px 12px;display:flex;align-items:center;gap:10px;font-size:14px}
+.chat-top .pic{width:36px;height:36px;border-radius:50%;background:url(/img/laporo.jpg) center/cover}
+.chat-top small{display:block;color:#b8b8b8;font-size:12px}
+.msgs{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end}
+.b{flex:none;max-width:84%;padding:8px 12px 18px;border-radius:14px;font-size:13.5px;line-height:1.45;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.b time{position:absolute;right:10px;bottom:3px;font-size:10.5px;color:#7b7b76}
+.b.in{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.b.out{background:#d9fdd3;align-self:flex-end;border-top-right-radius:4px}
+.b.out .who{display:block;font-size:11px;font-weight:600;color:#1800ad}
+.typing{flex:none;align-self:flex-end;background:#d9fdd3;border-radius:14px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#6b6b66;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:.25}}
+.night{align-self:center;background:#fff8;border-radius:8px;font-size:11.5px;padding:3px 10px;color:#55554f}
+.chat-in{margin:0 10px 12px;background:#fff;border-radius:99px;padding:10px 16px;font-size:13px;color:#999}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+
+/* demo tabs */
+.demo{background:var(--sf);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:6px;margin-top:40px;padding:6px;background:var(--bg);border-radius:999px;overflow-x:auto;scrollbar-width:none;width:max-content;max-width:100%}
+.tabs button{flex:none;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:600 15px Poppins,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--dark);color:#fff}
+.tabs button[aria-selected=true] svg{color:var(--lime)}
+.pane{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:44px}
+.pane[hidden]{display:none}
+.pane h3{font-size:clamp(26px,2.6vw,34px)}
+.pane p{color:var(--mute);margin-top:14px;font-size:17px}
+.checks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:12px;font-size:15.5px}
+.checks li::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat;margin-top:2px}
+.frame{border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+.frame .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.frame .bar span{margin:0 auto;background:var(--sf);border-radius:99px;padding:2px 14px}
+@media(max-width:600px){.frame picture img{max-height:560px;width:100%;object-fit:cover;object-position:top}}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:900px){.pane{grid-template-columns:1fr}}
+
+/* ask */
+.ask{padding:22px;background:var(--bg)}
+.ask .q{display:flex;flex-wrap:wrap;gap:8px}
+.ask .q button{min-height:40px;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:0 14px;font:500 13.5px Poppins,sans-serif;cursor:pointer;text-align:left}
+.ask .q button[aria-pressed=true]{border-color:var(--ink);background:var(--dark);color:#fff}
+.ask .conv{margin-top:18px;display:grid;gap:10px;min-height:250px;align-content:start}
+.ask .b{max-width:88%;font-size:14.5px}
+.ask .b.in{background:var(--sf);color:var(--ink)}
+.ask .b.out{background:var(--lime);color:#171717}
+.ask .b.out .who{color:#171717;opacity:.7}
+.ask .b time{color:inherit;opacity:.55}
+.tag{display:inline-block;margin-top:8px;font-size:12px;background:var(--blue-soft);color:var(--blue);border-radius:99px;padding:3px 10px;font-weight:600}
+
+/* pipeline mock */
+.pipe{padding:20px;display:grid;gap:14px;background:var(--bg)}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stages div{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mute)}
+.stages b{display:block;font-size:24px;color:var(--ink);line-height:1.2}
+.stages .on{background:var(--dark);color:#cfcfcf;border-color:var(--dark)}.stages .on b{color:var(--lime)}
+.ficha{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute)}
+.ficha .d{text-align:center;font-size:11px;line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
+.ficha .d b{display:block;font-size:22px;color:var(--ink)}
+.ficha strong{color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--blue-soft);color:var(--blue)}
+.pill.ok{background:#f3ffc2;color:#3d4a00}.pill.warn{background:#fff3d6;color:#8a5a00}
+.ficha .act{border:1.5px solid var(--ink);border-radius:99px;padding:6px 12px;font-weight:600;color:var(--ink);font-size:12.5px;white-space:nowrap}
+.ficha .act.l{background:var(--lime);border-color:var(--lime);color:#171717}
+@media(max-width:560px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{grid-template-columns:44px 1fr}.ficha .act{grid-column:2;justify-self:start}}
+
+/* numbers mock */
+.nums{padding:20px;background:var(--bg);display:grid;gap:14px}
+.nums .top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums .top div{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:12.5px;color:var(--mute)}
+.nums .top b{display:block;font-size:28px;color:var(--ink);line-height:1.2}
+.nums .top .dk{background:var(--dark);border-color:var(--dark);color:#cfcfcf}.nums .top .dk b{color:var(--lime)}
+.funnel{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;font-size:13px}
+.funnel h5{margin:0;font-size:15px}
+.fr{display:grid;grid-template-columns:9.5em 1fr 2.5em;gap:10px;align-items:center}
+.fr .t{height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.fr .t i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.fr.hl .t i{background:var(--blue)}
+.fr b{text-align:right}
+@media(max-width:560px){.nums .top{grid-template-columns:1fr 1fr}.nums .top div:last-child{grid-column:span 2}.fr{grid-template-columns:7.5em 1fr 2em}}
+
+/* steps */
+.steps{position:relative;margin-top:64px;display:grid;gap:clamp(48px,7vw,96px)}
+.steps::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--line)}
+.steps .fill{position:absolute;left:50%;top:0;width:3px;margin-left:-1.5px;background:var(--ink);height:var(--p,0%)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;position:relative}
+.step .n{grid-column:2;justify-self:center;width:46px;height:46px;border-radius:50%;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;font-weight:700;z-index:1;transition:background .3s,border-color .3s}
+.step.seen .n{background:var(--lime);border-color:var(--ink);color:#171717}
+.step .txt{grid-column:1;grid-row:1;padding-right:clamp(8px,3vw,40px)}
+.step .vis{grid-column:3;grid-row:1;padding-left:clamp(8px,3vw,40px)}
+.step:nth-child(odd of .step) .txt{grid-column:3;padding:0 0 0 clamp(8px,3vw,40px)}
+.step:nth-child(odd of .step) .vis{grid-column:1;padding:0 clamp(8px,3vw,40px) 0 0}
+.step h3{font-size:clamp(24px,2.4vw,30px)}
+.step p{color:var(--mute);margin-top:12px;max-width:44ch}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 24px 50px -40px rgba(0,0,0,.4)}
+.card h6{margin:0 0 12px;font-size:14px}
+.field{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.field b{font-weight:600}
+.field .q{color:var(--mute)}
+.chan{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;font-weight:500}
+.chan svg{width:24px;height:24px}
+.chan span{margin-left:auto;font-size:12px;font-weight:600;background:#f3ffc2;color:#3d4a00;border-radius:99px;padding:2px 10px}
+@media(max-width:760px){
+ .steps::before,.steps .fill{left:22px}
+ .step{grid-template-columns:46px minmax(0,1fr);gap:0 18px}
+ .step .n{grid-column:1;grid-row:1;align-self:start}
+ .step .txt,.step:nth-child(odd of .step) .txt{grid-column:2;grid-row:1;padding:6px 0 0}
+ .step .vis,.step:nth-child(odd of .step) .vis{grid-column:2;grid-row:2;padding:20px 0 0}
+}
+
+/* why */
+.why{background:var(--dark);color:#f2f2ee}
+.why .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px)}
+.why h2{color:#fff}
+.why .lead{color:#b5b5ae}
+.why ol{list-style:none;margin:0;padding:0;display:grid}
+.why li{padding:34px 0;border-top:1px solid #333;display:grid;grid-template-columns:56px 1fr;gap:20px}
+.why li:last-child{border-bottom:1px solid #333}
+.why li svg{width:44px;height:44px;color:var(--lime)}
+.why h3{font-size:clamp(22px,2.2vw,28px);color:#fff}
+.why li p{color:#b5b5ae;margin-top:10px;max-width:52ch}
+@media(max-width:860px){.why .wrap{grid-template-columns:1fr}}
+
+/* cases */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px;align-items:start}
+.case{background:var(--sf);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.case .ph{aspect-ratio:16/9;position:relative}
+.case .ph img{width:100%;height:100%;object-fit:cover}
+.case .ph span{position:absolute;left:16px;top:16px;background:#fff;color:#171717;font-size:13px;font-weight:600;border-radius:99px;padding:6px 14px}
+.case .body{padding:24px clamp(20px,3vw,32px) 28px}
+.case h3{font-size:clamp(24px,2.4vw,32px)}
+.case .who{color:var(--mute);margin-top:10px;font-size:15px}
+.case button{margin-top:22px;min-height:44px}
+.case .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.case .more>div{overflow:hidden}
+.case.open .more{grid-template-rows:1fr}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.ab div{border-radius:14px;padding:16px;font-size:14.5px;background:var(--bg)}
+.ab div.now{background:var(--lime);color:#171717}
+.ab b{display:block;font-size:13px;margin-bottom:6px}
+.made{margin-top:16px;font-size:14.5px;color:var(--mute)}
+.made strong{color:var(--ink)}
+.case .plus{transition:transform .3s}
+.case.open .plus{transform:rotate(45deg)}
+@media(max-width:820px){.cases{grid-template-columns:1fr}}
+@media(max-width:420px){.ab{grid-template-columns:1fr}}
+
+/* cta */
+.cta{padding:clamp(64px,9vw,110px) 0}
+.cta .box{background:var(--lime);color:#171717;border-radius:32px;padding:clamp(32px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:32px;align-items:end}
+.cta h2{max-width:18ch;color:#171717}
+.cta p{margin-top:16px;font-size:18px;max-width:46ch}
+.cta .btn{background:#171717;color:#fff;border-color:#171717;justify-self:end}
+.cta .btn:hover{background:#000}
+.cta small{display:block;margin-top:10px;font-size:13px;text-align:right}
+@media(max-width:820px){.cta .box{grid-template-columns:1fr}.cta .btn{justify-self:start}.cta small{text-align:left}}
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
+footer .logo{color:var(--ink);font-size:17px}
+footer .sp{margin-left:auto}
+
+/* problem band */
+.pains{background:#1800ad;color:#fff;padding:clamp(64px,9vw,112px) 0}
+.pains .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+.pains h2{color:#fff}.pains .lead{color:#dcd8ff}
+.pains ul{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff40}
+.pains li{padding:22px 0;border-bottom:1px solid #ffffff40}
+.pains h3{font-size:21px}.pains li p{color:#dcd8ff;margin-top:6px}
+@media(max-width:820px){.pains .wrap{grid-template-columns:1fr}}
+/* faq */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px)}
+.faq .list{display:grid;gap:12px}
+.faq details{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:20px 36px 20px 0;font-weight:600;font-size:17px;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:14px;font-size:26px;font-weight:400}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--mute);padding-bottom:20px;max-width:65ch}
+@media(max-width:820px){.faq .wrap{grid-template-columns:1fr}}
+/* big result */
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:18px}
+.res b{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.03em;line-height:1}
+.res s{color:var(--mute);font-size:20px;font-weight:600}
+.res span{font-size:14px;color:var(--mute);flex-basis:100%}
+/* keywords in titles: lime on dark grounds, lime marker on light ones, blue bar on lime */
+.kl{color:var(--lime)}
+.km{--mk:light-dark(#cbff03,transparent);color:light-dark(#171717,#cbff03);background:linear-gradient(transparent 58%,var(--mk) 58%,var(--mk) 92%,transparent 92%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-theme=light] .km{--mk:#cbff03;color:#171717}:root[data-theme=dark] .km{--mk:transparent;color:#cbff03}
+.kb{background:linear-gradient(transparent 66%,#1800ad 66%,#1800ad 88%,transparent 88%);color:#171717;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z" fill="#cbff03"/><path d="M5 21h14"/></svg>Fogón Digital</a>
+  <div class="links"><a href="#demo">Cómo funciona</a><a href="#pasos">Cómo arrancamos</a><a href="#casos">Casos</a><a href="#preguntas">Preguntas</a></div>
+  <a class="btn lime" href="#contacto">Quiero verlo andando</a>
+ </div>
+</nav>
+
+<header class="hero" id="top">
+ <div class="wrap">
+  <div>
+   <h1>Que ninguna <span class="hl">consulta</span> de tu alojamiento quede <span class="hl2">sin respuesta.</span></h1>
+   <p class="lead">Armamos tu web, un asistente con IA que contesta WhatsApp, Instagram y Messenger al instante, y un panel para manejar las reservas desde el celular. Vos confirmás y cobrás la seña.</p>
+   <div class="ctas">
+    <a class="btn lime" href="#contacto">Quiero verlo en mi alojamiento</a>
+    <a class="btn" href="#demo">Mirá cómo funciona</a>
+   </div>
+   <div class="proof"><img src="/img/laporo.jpg" alt=""><span>Lo usamos primero en nuestra propia quinta, La Poro.<br>Para quintas, cabañas, casas de vacaciones y complejos.</span></div>
+  </div>
+
+  <div class="stage" aria-label="El asistente responde una consulta de madrugada y el pedido aparece en el panel del dueño">
+   <div class="laptop">
+    <div class="screen"><div class="vp" id="vp">
+     <div class="mini" id="mini">
+      <div class="side">
+       <b><svg viewBox="0 0 24 24" fill="none" stroke="#cbff03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Fogón</b>
+       <div class="house"><strong>Quinta La Poro</strong><br><i></i>Asistente activo</div>
+       <div class="it on">Hoy</div><div class="it">Calendario</div><div class="it">Reservas</div><div class="it">Conversaciones</div><div class="it">Avisos <span id="badge">1</span></div><div class="it">Resumen del mes</div><div class="it">Mi alojamiento</div>
+      </div>
+      <main>
+       <h4>Buen día</h4><div style="color:#62625d">Esto es lo que pasó mientras dormías.</div>
+       <div class="row">
+        <div class="k dk">Pidieron reservar<strong id="kres">1</strong>listos para la seña</div>
+        <div class="k">Este finde<strong>Libre</strong>sábado y domingo</div>
+        <div class="k">Charlas anoche<strong id="kchat">4</strong>el asistente atendió todas</div>
+        <div class="k">Este mes<strong>31</strong>consultas respondidas</div>
+       </div>
+       <div class="card">
+        <h5>Para mirar</h5>
+        <div id="avisos">
+         <div class="av"><div><b>Martina R.</b>Pidió reservar · Instagram · 23:10 · pernocte 6 al 7 de febrero, 14 personas</div><em>Ver charla</em></div>
+         <div class="av"><div><b>Gustavo P.</b>Quiere visitar la quinta · Messenger · ayer 19:40</div><em style="background:#fff;border:1.5px solid #171717">Ver charla</em></div>
+        </div>
+       </div>
+      </main>
+     </div>
+    </div></div>
+    <div class="base"></div>
+   </div>
+
+   <div class="phone">
+    <div class="scr">
+     <div class="chat-top"><div class="pic"></div><div><strong>Quinta La Poro</strong><small>Asistente · responde al instante</small></div></div>
+     <div class="msgs" id="msgs" aria-live="polite"></div>
+     <div class="chat-in">Mensaje</div>
+    </div>
+   </div>
+   <div class="swap"><button type="button" aria-pressed="true" aria-label="Ver el celular" data-v="tel"><i></i></button><button type="button" aria-pressed="false" aria-label="Ver la compu" data-v="lap"><i></i></button></div>
+  </div>
+ </div>
+</header>
+
+<section class="pains" aria-labelledby="pain-h">
+ <div class="wrap">
+  <div><h2 id="pain-h">La consulta que espera respuesta, <span class="kl">reserva en otro lado.</span></h2><p class="lead">El huésped le escribe a varios alojamientos a la vez, muchas veces de noche. Gana la que contesta primero, con un precio claro.</p></div>
+  <ul>
+   <li><h3>Mensajes a toda hora</h3><p>Llegan por WhatsApp, Instagram y Facebook, también los fines de semana.</p></li>
+   <li><h3>Las mismas preguntas todos los días</h3><p>Precio, capacidad, mascotas, horarios. Contestarlas a mano se come horas.</p></li>
+   <li><h3>Todo anotado en lugares distintos</h3><p>Fechas en un cuaderno, señas en el chat, cobros de memoria. Así se escapa una seña vencida o una reserva doble.</p></li>
+  </ul>
+ </div>
+</section>
+
+<section id="demo" class="demo">
+ <div class="wrap">
+  <h2>Todo lo que hace falta para <span class="km">alquilar más</span>, en un solo lugar</h2>
+  <p class="lead">Elegí una parte y mirala funcionando. Es el mismo sistema que usa hoy La Poro.</p>
+  <div class="tabs" role="tablist" aria-label="Partes del sistema">
+   <button role="tab" id="t-web" aria-controls="p-web" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Tu web</button>
+   <button role="tab" id="t-ia" aria-controls="p-ia" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Tu asistente</button>
+   <button role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tus reservas</button>
+   <button role="tab" id="t-num" aria-controls="p-num" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Tus números</button>
+  </div>
+
+  <div class="pane" id="p-web" role="tabpanel" aria-labelledby="t-web">
+   <div>
+    <h3>Una web que <span class="km">cotiza sola</span></h3>
+    <p>El cliente elige los días en el calendario, ve el precio y te escribe con todo ya cargado.</p>
+    <ul class="checks">
+     <li>Calendario con los días ocupados y el precio de cada día</li>
+     <li>El botón de WhatsApp manda fechas, personas y total armados</li>
+     <li>Hecha para el celular, que es donde caen tus anuncios</li>
+    </ul>
+   </div>
+   <div class="frame"><div class="bar"><i></i><i></i><i></i><span>quintalaporo.larom.cloud</span></div><picture style="display:block"><source media="(max-width:600px)" srcset="/img/web-celu.jpg"><img src="/img/web-calculadora.jpg" alt="Web de Quinta La Poro con la calculadora abierta: calendario de diciembre con el precio de cada día y el botón para consultar por WhatsApp" loading="lazy" width="1280" height="800"></picture></div>
+  </div>
+
+  <div class="pane" id="p-ia" role="tabpanel" aria-labelledby="t-ia" hidden>
+   <div>
+    <h3>Preguntale lo que <span class="km">te preguntan a vos</span></h3>
+    <p>Aprende tus precios, reglas y respuestas. Contesta como contestarías vos, a cualquier hora, y te pasa al cliente cuando está listo.</p>
+    <ul class="checks">
+     <li>Nunca inventa precios: usa tu lista oficial</li>
+     <li>Las visitas y las señas te las deja a vos</li>
+     <li>Si escribís vos en una charla, el asistente se corre</li>
+    </ul>
+   </div>
+   <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span>Probá el asistente</span></div>
+    <div class="ask">
+     <div class="q" id="qs"></div>
+     <div class="conv" id="conv" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="pane" id="p-panel" role="tabpanel" aria-labelledby="t-panel" hidden>
+   <div>
+    <h3>Cada reserva, <span class="km">de la consulta a la devolución</span> del depósito</h3>
+    <p>Cuando alguien pide reservar se arma la ficha sola. Vos la movés de etapa con un toque.</p>
+    <ul class="checks">
+     <li>Te avisa qué señas vencen y qué depósitos hay que devolver</li>
+     <li>Las fechas confirmadas se bloquean en la web y en el asistente</li>
+     <li>Todo desde el celular, sin planillas</li>
+    </ul>
+   </div>
+   <div>
+    <div class="frame">
+     <div class="bar"><i></i><i></i><i></i><span>Tu panel · Reservas</span></div>
+     <div class="pipe">
+      <div class="stages"><div class="on">Pidieron reservar<b>2</b></div><div>Esperando seña<b>1</b></div><div>Confirmadas<b>4</b></div><div>Depósito a devolver<b>1</b></div></div>
+      <div class="ficha"><div class="d"><b>6</b>feb</div><div><strong>Martina R. <span class="pill">Pidió reservar</span></strong>Pernocte 6 al 7 · 14 personas · Instagram</div><span class="act l">Pedir la seña</span></div>
+      <div class="ficha"><div class="d"><b>23</b>ene</div><div><strong>Familia Duarte <span class="pill warn">Seña vence mañana</span></strong>Pasar el día · 18 personas · WhatsApp</div><span class="act">Ver ficha</span></div>
+      <div class="ficha"><div class="d"><b>16</b>ene</div><div><strong>Sergio L. <span class="pill ok">Confirmada</span></strong>Sábado y domingo · 12 personas · seña cobrada</div><span class="act">Registrar llegada</span></div>
+     </div>
+    </div>
+    <p class="sample">Nombres y fechas de ejemplo.</p>
+   </div>
+  </div>
+
+  <div class="pane" id="p-num" role="tabpanel" aria-labelledby="t-num" hidden>
+   <div>
+    <h3>Sabés <span class="km">cuánto te rinde</span> cada peso de anuncios</h3>
+    <p>El panel cuenta cuántas consultas entraron, cuántas pidieron reservar y de qué anuncio vino cada una.</p>
+    <ul class="checks">
+     <li>Lo cobrado, lo que falta cobrar y los depósitos en tu poder</li>
+     <li>Cuántas charlas resolvió solo el asistente, y cuántas de noche</li>
+     <li>Un resumen por escrito cada semana</li>
+    </ul>
+   </div>
+   <div>
+    <div class="frame">
+     <div class="bar"><i></i><i></i><i></i><span>Tu panel · Resumen del mes</span></div>
+     <div class="nums">
+      <div class="top"><div class="dk">Cobrado en enero<b>$2,4 M</b>señas y saldos</div><div>Falta cobrar<b>$1,1 M</b>3 saldos al llegar</div><div>Depósitos en tu poder<b>$300 mil</b>1 a devolver</div></div>
+      <div class="funnel" id="funnel"><h5>De la consulta a la reserva</h5></div>
+     </div>
+    </div>
+    <p class="sample">Números de ejemplo.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="pasos">
+ <div class="wrap">
+  <h2>De la primera charla a <span class="km">tu primera reserva</span></h2>
+  <p class="lead">En pocos días lo tenés andando. Vos nos contás cómo alquilás; del resto nos ocupamos nosotros.</p>
+  <div class="steps" id="steps">
+   <div class="fill" id="fill"></div>
+   <div class="step">
+    <div class="n">1</div>
+    <div class="txt"><h3>Hablamos 20 minutos</h3><p>Nos contás cuántas consultas te llegan, cuánto tardás en contestar y cuántas terminan en reserva. Ese es el punto de partida que vamos a mejorar.</p></div>
+    <div class="vis"><div class="card"><h6>Cómo alquilás hoy</h6>
+     <div class="field"><span class="q">Consultas por mes</span><b>¿?</b></div>
+     <div class="field"><span class="q">Primera respuesta</span><b>¿?</b></div>
+     <div class="field"><span class="q">Terminan en reserva</span><b>¿?</b></div>
+     <div class="field"><span class="q">Canales</span><b>WhatsApp, Instagram</b></div></div></div>
+   </div>
+   <div class="step">
+    <div class="n">2</div>
+    <div class="txt"><h3>Cargamos tu casa</h3><p>Fotos, precios, capacidad, reglas y las preguntas de siempre. Con eso armamos tu web y le enseñamos al asistente a responder como vos.</p></div>
+    <div class="vis"><div class="card"><h6>Mi alojamiento</h6>
+     <div class="field"><span class="q">Día de semana</span><b>$350.000</b></div>
+     <div class="field"><span class="q">Sábado, domingo y feriado</span><b>$400.000</b></div>
+     <div class="field"><span class="q">Para dormir</span><b>hasta 15</b></div>
+     <div class="field"><span class="q">Seña</span><b>50%</b></div></div></div>
+   </div>
+   <div class="step">
+    <div class="n">3</div>
+    <div class="txt"><h3>Conectamos tus canales</h3><p>WhatsApp con la conexión oficial de Meta, Instagram y Facebook. Probás el asistente vos primero, y recién después habla con clientes.</p></div>
+    <div class="vis"><div class="card"><h6>Canales</h6>
+     <div class="chan"><svg viewBox="0 0 24 24" fill="#25d366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>WhatsApp<span>Conectado</span></div>
+     <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="#d62976" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#d62976"/></svg>Instagram<span>Conectado</span></div>
+     <div class="chan"><svg viewBox="0 0 24 24" fill="#0866ff"><path d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.1 7.1V22l2.9-1.6c1.2.3 2.6.5 4 .5 5.6 0 10-4.1 10-9.6S17.6 2 12 2zm1 12.8-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Messenger<span>Conectado</span></div></div></div>
+   </div>
+   <div class="step">
+    <div class="n">4</div>
+    <div class="txt"><h3>Vos confirmás, nosotros medimos</h3><p>Te llegan los pedidos de reserva listos para cobrar la seña. Cada semana te mandamos cuántas consultas entraron y cuántas se reservaron.</p></div>
+    <div class="vis"><div class="card"><h6>Tu semana</h6>
+     <div class="field"><span class="q">Consultas respondidas</span><b>23</b></div>
+     <div class="field"><span class="q">Respondidas de noche</span><b>9</b></div>
+     <div class="field"><span class="q">Pidieron reservar</span><b>4</b></div>
+     <div class="field"><span class="q">Reservas confirmadas</span><b>2</b></div>
+     <p class="sample" style="margin-top:8px">Números de ejemplo.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="why" id="por-que">
+ <div class="wrap">
+  <div><h2>Por qué elegir <span class="kl">Fogón</span></h2><p class="lead">No somos una empresa de software que descubrió el alquiler temporario. Somos dueños que necesitaban alquilar mejor.</p></div>
+  <ol>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><div><h3>Lo probamos con nuestra propia quinta</h3><p>Antes de ofrecerlo lo usamos para alquilar La Poro. Leímos nuestras charlas para entender qué hace que alguien reserve y qué hace que deje de contestar.</p></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><h3>Conexión oficial de Meta</h3><p>WhatsApp, Instagram y Messenger por la vía oficial, con la app aprobada por Meta. Nada de conexiones por QR que te pueden bloquear el número.</p></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div><h3>La última palabra es tuya</h3><p>El asistente cotiza y te pasa al cliente listo. La seña, las visitas y la confirmación quedan en tus manos.</p></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 16L16 8M9 9h.01M15 15h.01"/></svg><div><h3>Sin comisión por reserva</h3><p>Pagás la puesta en marcha y un abono por mes. Tus clientes son tuyos, no de una plataforma.</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<section id="casos">
+ <div class="wrap">
+  <h2>Alojamientos que <span class="km">ya lo usan</span></h2>
+  <div class="cases">
+   <article class="case" id="c1">
+    <div class="ph"><img src="/img/laporo.jpg" alt="Pileta y quincho de Quinta La Poro" loading="lazy"><span>Quinta La Poro</span></div>
+    <div class="body">
+     <h3>De contestar al otro día a <span class="km">contestar en segundos</span></h3>
+     <div class="res"><s>5 a 28 horas</s><b>menos de 1 minuto</b><span>Tiempo hasta la primera respuesta, también de noche y los fines de semana.</span></div>
+     <p class="who">Casa quinta para grupos de hasta 20 personas. Nuestro primer caso.</p>
+     <div class="more" id="m1"><div>
+      <div class="ab"><div><b>Antes</b>En un mes de anuncios entraron 277 consultas y cerraron 2 reservas. Muchas recibían la primera respuesta entre 5 y 28 horas después.</div><div class="now"><b>Ahora</b>El asistente responde a toda hora y le pasa al dueño cada pedido con fecha, personas y precio.</div></div>
+      <p class="made"><strong>Qué armamos:</strong> web con calculadora de precio, asistente en WhatsApp, Instagram y Messenger, y panel de reservas.</p>
+     </div></div>
+     <button class="btn" aria-expanded="false" aria-controls="m1"><svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Más información</button>
+    </div>
+   </article>
+   <article class="case" id="c2">
+    <div class="ph"><img src="/img/monami-hero.jpg" alt="Quinta Mon Ami" loading="lazy"><span>Quinta Mon Ami</span></div>
+    <div class="body">
+     <h3>Atendiendo Instagram y Facebook <span class="km">desde el primer día</span></h3>
+     <p class="who">Quinta familiar para grupos de hasta 12, solo con pernocte.</p>
+     <div class="more" id="m2"><div>
+      <div class="ab"><div><b>El desafío</b>Reglas propias: mínimo una noche, hasta 12 personas, y los dueños no usan WhatsApp.</div><div class="now"><b>Cómo quedó</b>El asistente sigue esas reglas, consulta con el dueño cuando son más, y los avisos le llegan por mail.</div></div>
+      <p class="made"><strong>Qué armamos:</strong> web propia con su paleta, asistente en Instagram y Facebook, y el mismo panel de reservas.</p>
+     </div></div>
+     <button class="btn" aria-expanded="false" aria-controls="m2"><svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Más información</button>
+    </div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="faq" id="preguntas" style="padding-top:0">
+ <div class="wrap">
+  <div><h2>Preguntas <span class="km">frecuentes</span></h2><p class="lead">Si tenés otra duda, la vemos juntos por WhatsApp.</p></div>
+  <div class="list">
+   <details open><summary>¿El asistente confirma reservas o cobra señas?</summary><p>No. Responde, cotiza y toma los datos. La confirmación y el cobro de la seña quedan siempre en tus manos: te llega un aviso con todo armado.</p></details>
+   <details><summary>¿Qué pasa si le preguntan algo que no sabe?</summary><p>No inventa. Avisa que lo va a consultar y te pasa la charla para que respondas vos.</p></details>
+   <details><summary>¿Puedo ver lo que les dice a mis huéspedes?</summary><p>Sí. Todas las charlas de WhatsApp, Instagram y Facebook quedan en tu panel. Si escribís vos, el asistente se corre.</p></details>
+   <details><summary>¿Necesito saber de tecnología?</summary><p>No. Nosotros conectamos los canales, armamos la web y cargamos tu información. Vos nos pasás fotos, precios y reglas.</p></details>
+   <details><summary>¿Puedo cambiar precios o reglas después?</summary><p>Sí, desde el panel. La web y el asistente usan los datos nuevos desde el próximo mensaje.</p></details>
+   <details><summary>¿Cuánto cuesta?</summary><p>Una puesta en marcha y un abono mensual, sin comisión por reserva. El monto depende de tu alojamiento y de los canales que uses: te pasamos una propuesta concreta después de la primera charla.</p></details>
+  </div>
+ </div>
+</section>
+
+<div class="cta" id="contacto">
+ <div class="wrap">
+  <div class="box">
+   <div><h2>¿Cuántas consultas <span class="kb">se te enfriaron</span> este mes?</h2><p>Escribinos y te mostramos el sistema funcionando en un alojamiento de verdad. Sin compromiso.</p></div>
+   <div><a class="btn" href="https://wa.me/5491153388237?text=Hola%2C%20vi%20la%20web%20de%20Fog%C3%B3n%20y%20quiero%20saber%20m%C3%A1s" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg>Escribinos por WhatsApp</a><small>+54 9 11 5338-8237 · te respondemos en el día</small></div>
+  </div>
+ </div>
+</div>
+
+<footer>
+ <div class="wrap">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z" fill="#cbff03"/></svg>Fogón Digital</span>
+  <span>Web, asistente y reservas para alojamientos de alquiler temporario.</span>
+  <span class="sp">Hecho en Argentina</span>
+ </div>
+</footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* scale the mini panel inside the laptop */
+const vp = document.getElementById('vp'), mini = document.getElementById('mini');
+const fit = new ResizeObserver(() => { mini.style.transform = `scale(${vp.clientWidth / 1100})`; });
+fit.observe(vp);
+
+/* hero chat: plays once, then the request shows up in the panel */
+const script = [
+ ['night', 'Hoy 02:47'],
+ ['in', 'Hola! tienen libre el sábado 16 de enero? somos 12 para pasar el día', '02:47'],
+ ['out', '¡Hola! Sí, el sábado 16 está libre. Para pasar el día con 12 personas sale $400.000, con pileta, quincho y parrilla.', '02:47'],
+ ['in', 'buenísimo, y cómo hacemos para reservar?', '02:49'],
+ ['out', 'Le aviso al dueño para que te confirme y te pase los datos de la seña. Mañana a primera hora te escribe.', '02:49'],
+];
+const msgs = document.getElementById('msgs');
+const bubble = ([k, t, h]) => k === 'night' ? `<div class="night pop">${esc(t)}</div>` :
+ `<div class="b ${k} pop">${k === 'out' ? '<span class="who">Asistente</span>' : ''}${esc(t)}<time>${h}</time></div>`;
+const avisos = document.getElementById('avisos');
+const newAviso = () => {
+ setTimeout(() => { if (typeof setView === 'function') { setView(true); loop(); } }, 400);
+ avisos.insertAdjacentHTML('afterbegin', '<div class="av new"><div><b>Lucas F.</b>Pidió reservar · WhatsApp · 02:49 · sábado 16 de enero, pasar el día, 12 personas · $400.000</div><em>Ver charla</em></div>');
+ document.getElementById('kres').textContent = '2';
+ document.getElementById('kchat').textContent = '5';
+ document.getElementById('badge').textContent = '2';
+};
+if (reduce) { msgs.innerHTML = script.map(bubble).join(''); newAviso(); }
+else {
+ let i = 0;
+ const next = () => {
+  if (i >= script.length) { setTimeout(newAviso, 500); return; }
+  const m = script[i++];
+  if (m[0] === 'out') {
+   msgs.insertAdjacentHTML('beforeend', '<div class="typing"><i></i><i></i><i></i></div>');
+   setTimeout(() => { msgs.querySelector('.typing')?.remove(); msgs.insertAdjacentHTML('beforeend', bubble(m)); setTimeout(next, 1300); }, 1200);
+  } else { msgs.insertAdjacentHTML('beforeend', bubble(m)); setTimeout(next, m[0] === 'night' ? 500 : 1100); }
+ };
+ setTimeout(next, 700);
+}
+
+/* phone and laptop take turns */
+const stage = document.querySelector('.stage');
+const dots = [...stage.querySelectorAll('.swap button')];
+let lap = false, timer = null, paused = false;
+const setView = v => { lap = v; stage.classList.toggle('lap', v); dots.forEach(d => d.setAttribute('aria-pressed', (d.dataset.v === 'lap') === v)); };
+const loop = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused) setView(!lap); }, 5000); };
+dots.forEach(d => d.addEventListener('click', e => { e.stopPropagation(); setView(d.dataset.v === 'lap'); loop(); }));
+stage.addEventListener('click', () => { setView(!lap); loop(); });
+stage.addEventListener('mouseenter', () => paused = true);
+stage.addEventListener('mouseleave', () => paused = false);
+
+/* tabs */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const show = t => {
+ tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; });
+};
+tabs.forEach((b, i) => {
+ b.addEventListener('click', () => show(b));
+ b.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus(); }
+ });
+});
+
+/* ask the assistant */
+const qa = [
+ ['¿Cuánto sale pasar el día un sábado?', 'Un sábado para pasar el día sale $400.000, hasta 20 personas sin extra. ¿Para qué fecha lo estás buscando y cuántos son?', 'Usa tu lista de precios'],
+ ['¿Se puede ir a ver la quinta antes?', '¡Claro! Las visitas las coordina el dueño. Ya le aviso para que te escriba y arreglen día y horario.', 'Te deja un aviso para coordinar'],
+ ['¿Aceptan mascotas?', 'Sí, se aceptan mascotas. Solo te pedimos que las cuides dentro del predio y que la casa quede como la encontraron.', 'Responde con tus reglas'],
+ ['Somos 25 para dormir, ¿entramos?', 'Para dormir el máximo es 20 personas, con un extra desde la persona 16. Para 25 no podemos, pero si son 20 o menos te lo cotizo ya.', 'No acepta lo que no se puede'],
+];
+const qs = document.getElementById('qs'), conv = document.getElementById('conv');
+qs.innerHTML = qa.map((q, i) => `<button aria-pressed="false" data-i="${i}">${esc(q[0])}</button>`).join('');
+const ask = i => {
+ qs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i));
+ const [q, a, tag] = qa[i];
+ conv.innerHTML = `<div class="b in pop">${esc(q)}<time>21:14</time></div><div class="typing"><i></i><i></i><i></i></div>`;
+ setTimeout(() => { conv.innerHTML = `<div class="b in">${esc(q)}<time>21:14</time></div><div class="b out pop"><span class="who">Asistente</span>${esc(a)}<time>21:14</time></div><span class="tag pop">${esc(tag)}</span>`; }, reduce ? 0 : 900);
+};
+qs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(+b.dataset.i); });
+ask(0);
+
+/* funnel */
+const fun = [['Consultas', 64], ['Respondidas al instante', 64], ['Pidieron precio y fecha', 38], ['Pidieron reservar', 11], ['Reservaron', 6]];
+document.getElementById('funnel').insertAdjacentHTML('beforeend', fun.map(([l, v], i) =>
+ `<div class="fr${i === 4 ? ' hl' : ''}"><span>${l}</span><div class="t"><i style="width:${v / 64 * 100}%"></i></div><b>${v}</b></div>`).join(''));
+
+/* steps line fills while scrolling */
+const steps = document.getElementById('steps'), fill = document.getElementById('fill');
+const stepEls = [...steps.querySelectorAll('.step')];
+const onScroll = () => {
+ const r = steps.getBoundingClientRect(), mid = innerHeight * .55;
+ const p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+ fill.style.setProperty('--p', p * 100 + '%');
+ stepEls.forEach(s => s.classList.toggle('seen', s.querySelector('.n').getBoundingClientRect().top < mid));
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* cases */
+document.querySelectorAll('.case button').forEach(b => b.addEventListener('click', () => {
+ const c = b.closest('.case'), open = !c.classList.contains('open');
+ c.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+ b.lastChild.textContent = open ? 'Menos información' : 'Más información';
+}));
+}
+</script>
+</body>
+</html>
