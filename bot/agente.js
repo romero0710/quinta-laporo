@@ -366,6 +366,17 @@ async function ejecutarHerramienta(bloque, ctx) {
 
 // A veces el modelo deja pegada una etiqueta interna (por ejemplo "antml:reasoning_effort>5</reasoning_effort>").
 // Un cliente nunca tiene que verla: se borra cualquier renglón con etiquetas de ese estilo.
+// Si ya se presentó en la charla, se saca la frase "Soy el asistente virtual con IA de …" (y el "¡Hola!" que la
+// acompaña al principio), por si el modelo la repite igual.
+function sinPresentacion(texto) {
+  const fin = "[^.,!?\\n]{0,40}?(?:[.!]\\s*(?:\\p{Extended_Pictographic}\\s*)?|\\s*\\p{Extended_Pictographic}\\s*)";
+  const limpio = texto
+    .replace(new RegExp("^\\s*(?:¡?hola[^.!?\\n]{0,25}?[!.,]?\\s*)?soy el asistente virtual(?: con IA)? de " + fin, "iu"), "")
+    .replace(new RegExp("([.!?]\\s+|\\n)soy el asistente virtual(?: con IA)? de " + fin, "giu"), "$1")
+    .trim();
+  return limpio ? limpio.charAt(0).toUpperCase() + limpio.slice(1) : texto;
+}
+
 function limpiarTexto(texto) {
   // Todo lo que escribe el modelo le llega a la persona: si deja una "nota interna" para el dueño, se corta desde ahí.
   const nota = texto.search(/(\*\*|\()?\s*nota (interna|para (lauti|el dueño))|no se (le )?manda al cliente/i);
@@ -457,9 +468,11 @@ async function responder(textosNuevos, ctx) {
       ? ` Ojo: esta persona ya había escrito antes; lo anterior es de una consulta vieja (el último mensaje de entonces fue hace ${Math.round((ahora - anterior) / 86400000)} días, el ${new Date(anterior).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "long" })}). Tomá esto como una consulta nueva: no des por hecho fechas, personas, precios ni nada de lo que se habló entonces, salvo que la persona lo retome.`
       : "") +
     // Primera respuesta del bot en esta charla (el saludo automático de un anuncio no cuenta).
-    (conv.turnos.some((t) => t.role === "assistant" && !t.noEnviado && t.de !== "anuncio") ? "" :
-      ` Es tu primera respuesta en esta charla: en la primera burbuja presentate como el asistente virtual con IA de la ${CLIENTE.nombre}, en una frase corta, y seguí con la respuesta.`) });
+    (conv.turnos.some((t) => t.role === "assistant" && !t.noEnviado && t.de !== "anuncio")
+      ? " Ya te presentaste antes en esta charla: no vuelvas a decir que sos el asistente virtual ni empieces con un saludo nuevo; seguí la conversación."
+      : ` Es tu primera respuesta en esta charla: en la primera burbuja presentate como el asistente virtual con IA de la ${CLIENTE.nombre}, en una frase corta, y seguí con la respuesta.`) });
 
+  const yaSePresento = conv.turnos.some((t) => t.role === "assistant" && !t.noEnviado && t.de !== "anuncio");
   let respuestaFinal = "";
   const acciones = [];
   // Freno de precios: todo monto que diga el bot tiene que salir de la lista de precios, de la calculadora
@@ -507,7 +520,7 @@ async function responder(textosNuevos, ctx) {
         respuestaFinal = "Dame un momento que lo reviso y te respondo.";
         break;
       }
-      respuestaFinal = texto;
+      respuestaFinal = yaSePresento ? sinPresentacion(texto) : texto;
       break;
     }
 
